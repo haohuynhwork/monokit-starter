@@ -1,4 +1,5 @@
 import { INestApplication } from "@nestjs/common";
+import { NodeAdapter } from "@nestjs/platform-node";
 import { Test, TestingModule } from "@nestjs/testing";
 import request from "supertest";
 import { App } from "supertest/types.js";
@@ -14,7 +15,7 @@ describe("AppController (e2e)", () => {
       ],
     }).compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication(new NodeAdapter());
     await app.init();
   });
 

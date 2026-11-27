@@ -1,4 +1,4 @@
-import type { Request } from "express";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import type { Device } from "../domain/session.js";
 
 // The signing-in device, for REST and GraphQL alike

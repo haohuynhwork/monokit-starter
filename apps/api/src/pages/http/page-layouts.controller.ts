@@ -18,12 +18,12 @@ import {
 } from "@nestjs/swagger";
 import { RequirePermission } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreatePageLayoutCommand } from "../application/commands/create-page-layout.command.js";
 import { DeletePageLayoutCommand } from "../application/commands/delete-page-layout.command.js";
 import { SetDefaultPageLayoutCommand } from "../application/commands/set-default-page-layout.command.js";

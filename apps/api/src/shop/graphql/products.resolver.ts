@@ -1,14 +1,16 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Int, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import { page } from "../../common/graphql/paginated.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import { CreateProductCommand } from "../application/commands/create-product.command.js";
 import { DeleteProductCommand } from "../application/commands/delete-product.command.js";
 import { EnsureProductFolderCommand } from "../application/commands/ensure-product-folder.command.js";
@@ -190,10 +192,13 @@ export class ProductsResolver {
     description: "Delete (orders keep their copies)",
   })
   async deleteProduct(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Args("id", idArg, IdPipe) id: bigint,
   ): Promise<boolean> {
-    await this.commands.execute(new DeleteProductCommand(id, user));
+    await this.commands.execute(
+      new DeleteProductCommand(id, user, metaOf(requestActor)),
+    );
     return true;
   }
 

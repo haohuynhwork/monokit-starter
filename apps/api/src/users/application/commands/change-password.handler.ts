@@ -1,5 +1,11 @@
 import { Inject, Logger } from "@nestjs/common";
-import { CommandBus, CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import {
+  CommandBus,
+  CommandHandler,
+  EventBus,
+  type ICommandHandler,
+} from "@nestjs/cqrs";
+import { PasswordChangedEvent } from "../../domain/events/password-changed.event.js";
 import {
   PASSWORD_HASHER,
   Password,
@@ -26,6 +32,7 @@ export class ChangePasswordHandler
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
     @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
     private readonly commands: CommandBus,
+    private readonly events: EventBus,
   ) {}
 
   async execute(command: ChangePasswordCommand): Promise<void> {
@@ -40,6 +47,8 @@ export class ChangePasswordHandler
     const password = Password.parse(command.newPassword);
     user.changePassword(await this.hasher.hash(password));
     await this.users.save(user);
+    // After the commit
+    this.events.publish(new PasswordChangedEvent(command.userId, command.meta));
     if (command.notify) {
       sendPasswordChangedNotice(this.commands, this.logger, user);
     }

@@ -1,4 +1,4 @@
-import type { Response } from "express";
+import type { NodeResponse as Response } from "@nestjs/platform-node";
 import type { FileContent } from "../application/queries/get-public-file.query.js";
 
 // Streams a stored file with safe headers

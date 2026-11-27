@@ -52,12 +52,20 @@ function fakeDb(rows: unknown[]) {
 }
 
 const queries = {
-  execute: vi.fn(async ({ userId }: { userId: bigint }) =>
-    userId === 1n
-      ? {
-          displayName: "Paul",
-        }
-      : null,
+  execute: vi.fn(
+    async ({ userIds }: { userIds: bigint[] }) =>
+      new Map(
+        userIds
+          .filter((id) => id === 1n)
+          .map((id) => [
+            id,
+            {
+              displayName: "Paul",
+              email: "paul@example.com",
+              deleted: false,
+            },
+          ]),
+      ),
   ),
 } as unknown as QueryBus;
 
@@ -69,7 +77,7 @@ describe("GetAuditEventsHandler", () => {
       row(1n, 1, null),
     ]);
     const page = await new GetAuditEventsHandler(db, queries).execute(
-      new GetAuditEventsQuery({}, 2, null),
+      new GetAuditEventsQuery({}, 2, null, true),
     );
     // One extra row tells whether there is a next page
     expect(calls).toContain("limit:3");
@@ -80,15 +88,29 @@ describe("GetAuditEventsHandler", () => {
     expect(page.items[0]?.actor).toEqual({
       id: "1",
       name: "Paul",
+      email: "paul@example.com",
+      deleted: false,
     });
     expect(page.items[1]?.actor).toEqual({
       id: "9",
       name: DELETED_USER,
+      email: null,
+      deleted: true,
     });
     expect(decodeCursor(page.nextCursor ?? "")).toEqual({
       occurredAt: at(2),
       id: 2n,
     });
+  });
+
+  it("leaves emails out unless asked", async () => {
+    const { db } = fakeDb([
+      row(1n, 1, 1n),
+    ]);
+    const page = await new GetAuditEventsHandler(db, queries).execute(
+      new GetAuditEventsQuery({}, 2, null),
+    );
+    expect(page.items[0]?.actor?.email).toBeNull();
   });
 
   it("ends without a cursor on the last page", async () => {

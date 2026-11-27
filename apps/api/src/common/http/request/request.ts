@@ -1,6 +1,6 @@
 import type { ExecutionContext } from "@nestjs/common";
 import { GqlExecutionContext } from "@nestjs/graphql";
-import type { Request } from "express";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 
 // The Express request behind a REST route or a GraphQL resolver (the GraphQL
 // context carries it, see common/graphql/graphql.config.ts)

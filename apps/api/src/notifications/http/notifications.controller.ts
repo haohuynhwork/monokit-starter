@@ -21,12 +21,12 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { DeleteNotificationCommand } from "../application/commands/delete-notification.command.js";
 import { DeleteReadNotificationsCommand } from "../application/commands/delete-read-notifications.command.js";
 import { MarkAllNotificationsReadCommand } from "../application/commands/mark-all-notifications-read.command.js";

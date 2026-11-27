@@ -1,8 +1,13 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Int, Mutation, Query, Resolver } from "@nestjs/graphql";
+import {
+  metaOf,
+  type Actor as RequestActor,
+} from "../../common/domain/actor.js";
 import { page } from "../../common/graphql/paginated.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
@@ -198,6 +203,7 @@ export class PostsResolver {
     description: "Move under another post (null: the root)",
   })
   async movePost(
+    @CurrentActor() requestActor: RequestActor,
     @CurrentUser() user: AuthUser,
     @Args("id", idArg, IdPipe) id: bigint,
     @Args("parentId", optionalIdArg) parentId: string | null,
@@ -206,7 +212,12 @@ export class PostsResolver {
       parentId: parentId ?? null,
     });
     await this.commands.execute(
-      new MovePostCommand(id, toId(body.parentId), toActor(user)),
+      new MovePostCommand(
+        id,
+        toId(body.parentId),
+        toActor(user),
+        metaOf(requestActor),
+      ),
     );
     return this.get(id);
   }

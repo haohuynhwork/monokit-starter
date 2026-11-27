@@ -23,12 +23,12 @@ import {
   Public,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { ResetConfigCommand } from "../application/commands/reset-config.command.js";
 import { SetConfigCommand } from "../application/commands/set-config.command.js";
 import { GetPublicConfigsQuery } from "../application/queries/get-public-configs.query.js";
@@ -105,7 +105,10 @@ export class ConfigsController {
   })
   @ApiNoContentResponse()
   @ApiFailResponse(404, "Unknown key")
-  async reset(@Param("key") key: string): Promise<void> {
-    await this.commands.execute(new ResetConfigCommand(key));
+  async reset(
+    @CurrentActor() requestActor: Actor,
+    @Param("key") key: string,
+  ): Promise<void> {
+    await this.commands.execute(new ResetConfigCommand(key, requestActor));
   }
 }

@@ -4,6 +4,8 @@ import type { UserRole } from "../../domain/user.js";
 export interface PermissionsView {
   // Role keys: built-in first, then custom ones
   roles: UserRole[];
+  // The built-in ones among them (immutable; the panel pins their columns)
+  systemRoles: UserRole[];
   permissions: {
     key: string;
     group: string;

@@ -71,6 +71,168 @@ describe("blocks", () => {
     });
   });
 
+  it("keeps site blocks to the header and footer", () => {
+    const announcement = {
+      id: "a",
+      type: "announcement",
+      props: {
+        text: "Free delivery",
+      },
+    };
+    expect(
+      checkBlocks(
+        [
+          announcement,
+        ],
+        "header",
+      ),
+    ).toHaveLength(1);
+    expect(() =>
+      checkBlocks(
+        [
+          announcement,
+        ],
+        "main",
+      ),
+    ).toThrow(InvalidPageError);
+    expect(() =>
+      checkBlocks(
+        [
+          {
+            id: "h",
+            type: "hero",
+            props: {
+              title: "Hi",
+            },
+          },
+        ],
+        "footer",
+      ),
+    ).toThrow(InvalidPageError);
+    const settings = checkLayoutSettings({
+      footerBlocks: [
+        {
+          id: "l",
+          type: "linkColumns",
+          props: {
+            columns: [
+              {
+                title: "Shop",
+                links: [
+                  {
+                    label: "All",
+                    href: "/shop/products",
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    });
+    expect(settings.footerBlocks).toHaveLength(1);
+    expect(() =>
+      checkLayoutSettings({
+        headerBlocks: [
+          {
+            id: "b",
+            type: "brand",
+            props: {},
+          },
+        ],
+      }),
+    ).toThrow(InvalidPageLayoutError);
+  });
+
+  it("checks marketing blocks and keeps logos as page files", () => {
+    const blocks = checkBlocks(
+      [
+        {
+          id: "f",
+          type: "features",
+          props: {
+            columns: 3,
+            items: [
+              {
+                icon: "truck",
+                title: "Free shipping",
+              },
+            ],
+          },
+        },
+        {
+          id: "p",
+          type: "pricing",
+          props: {
+            plans: [
+              {
+                name: "Pro",
+                price: "$19",
+                features: [
+                  "All products",
+                ],
+                highlighted: true,
+              },
+            ],
+          },
+        },
+        {
+          id: "l",
+          type: "logos",
+          props: {
+            assetKeys: [
+              "logo.png",
+            ],
+          },
+        },
+      ],
+      "main",
+    );
+    expect(blocks).toHaveLength(3);
+    expect(blockFileKeys(blocks)).toEqual([
+      "logo.png",
+    ]);
+    expect(() =>
+      checkBlocks(
+        [
+          {
+            id: "f",
+            type: "features",
+            props: {
+              columns: 3,
+              items: [
+                {
+                  icon: "nope",
+                  title: "X",
+                },
+              ],
+            },
+          },
+        ],
+        "main",
+      ),
+    ).toThrow(InvalidPageError);
+    expect(() =>
+      checkBlocks(
+        [
+          {
+            id: "s",
+            type: "stats",
+            props: {
+              items: [
+                {
+                  value: "1",
+                  label: "One",
+                },
+              ],
+            },
+          },
+        ],
+        "sidebar",
+      ),
+    ).toThrow(InvalidPageError);
+  });
+
   it("refuses unknown types, duplicate ids and bad props", () => {
     expect(() =>
       checkBlocks(

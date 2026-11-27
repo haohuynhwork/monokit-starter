@@ -6,13 +6,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 pnpm workspace (`apps/*`, `packages/*`):
 - `apps/api` (`@apps/api`): NestJS 12, ESM (`"type": "module"`, imports end in `.js`), Vitest.
-- `apps/web` (`@apps/web`): TanStack Start (Vite) + React 19 + Tailwind 4, file-based routes in `src/routes/`. Read `apps/web/node_modules/@tanstack/react-start/skills/react-start/SKILL.md` before writing web code.
+- `apps/web` (`@apps/web`): TanStack Start (Vite) + React 19 + Tailwind 4, file-based routes in `src/routes/`. Structure and rationale: `ideas/architecture/web.md`. Read `apps/web/node_modules/@tanstack/react-start/skills/react-start/SKILL.md` before writing web code.
   - Public site: `routes/_site.tsx` (header/footer) and `routes/_site/` (`index.tsx`, `$.tsx`), server-rendered. It reads the api through server functions (`src/lib/site/public-api.ts`, `API_URL`).
   - Admin panel: `routes/admin/` (`route.tsx` sets `ssr: false`; `_auth.tsx` requires a session). It calls the api from the browser at same-origin `/api` with HttpOnly cookies (`src/lib/api.ts`).
   - `/api`, `/serve`, `/assets`, `/storage` and `/socket.io` go to the api: the Vite proxy in dev (`vite.config.ts`), `src/start.ts` middleware in production.
+  - Page builder blocks: `src/components/blocks/`, one folder per type with `<type>.view.tsx` (site) and `<type>.form.tsx` (admin); `registry.ts` (label, icon, places, defaults), `block-list.tsx` (site) and `block-editor.tsx` (admin) list them. Views never import forms, `form-kit` or the registry, so the public site doesn't ship panel code.
   - Code private to one feature goes in its route folder under `-lib/` (e.g. `routes/admin/_auth/pages/-lib/`; the `-` keeps the router from treating it as a route), imported as `@/routes/admin/_auth/<feature>/-lib/...`; code shared across features goes in `src/components/` or `src/lib/` (`lib/site/` for the public site only, `lib/admin/` for the panel only, top-level `lib/` for both).
-- `packages/db` (`@packages/db`): Prisma 8 contract, migrations and the `db` client. Built with tsdown to `dist/`; the api imports the built package, so rebuild after contract changes.
-- `packages/nest` (`@packages/nest`): Nest modules shared by Nest apps (`DatabaseModule`, `@InjectDb()`). `@nestjs/*` is a peer dependency; never import Nest from `packages/db`.
+- `packages/database` (`@packages/database`): Prisma 8 contract, migrations and the `db` client. Built with tsdown to `dist/`; the api imports the built package, so rebuild after contract changes.
+- `packages/nest` (`@packages/nest`): Nest modules shared by Nest apps (`DatabaseModule`, `@InjectDb()`). `@nestjs/*` is a peer dependency; never import Nest from `packages/database`.
 - `packages/contracts` (`@packages/contracts`): types only (no runtime code, no zod), shared by api and web. `ResponseEnvelope<T>` is the body of every api response: `success` (`data`), `fail` (4xx, `code`/`message`, validation issues in `data.issues`) or `error` (5xx). The api wraps results with a global interceptor and exceptions with `ApiExceptionFilter`; controllers return plain data.
 - `packages/ui` (`@packages/ui`): shadcn/ui components (style `radix-nova`, Tailwind 4), source only; `apps/web` bundles it and imports `@packages/ui/globals.css` once (`src/styles.css`). Add components with `pnpm dlx shadcn@latest add <name> -c packages/ui`; import as `@packages/ui/components/<name>`.
 - `packages/editor` (`@packages/editor`): the media picker and rich-text editor (TinyMCE), source only, used by the admin panel. App specifics (media api calls, URLs, toasts, storage keys) come in through `configureEditor()`, called in `apps/web/src/components/editor-host.ts`; apps import them as `@/components/media-picker` / `@/components/rich-text-editor`, which re-export the package.
@@ -30,14 +31,14 @@ pnpm workspace (`apps/*`, `packages/*`):
 
 ## Database (Prisma 8)
 
-Prisma 8 (formerly "Prisma Next") is not Prisma 7: no `schema.prisma` / `@prisma/client`. Its docs ship in the package; read them before editing: `packages/db/node_modules/@prisma/orm-postgres/skills/prisma-8/SKILL.md` and `references/` (contract, migrations, queries).
-- Contract source: `packages/db/src/prisma/contract.prisma`. `contract.json` / `contract.d.ts` are emitted; never edit them.
+Prisma 8 (formerly "Prisma Next") is not Prisma 7: no `schema.prisma` / `@prisma/client`. Its docs ship in the package; read them before editing: `packages/database/node_modules/@prisma/orm-postgres/skills/prisma-8/SKILL.md` and `references/` (contract, migrations, queries).
+- Contract source: `packages/database/src/prisma/contract.prisma`. `contract.json` / `contract.d.ts` are emitted; never edit them.
 - Workflow (inside `make db.sh`):
   1. edit the contract, then `prisma contract emit`;
   2. `prisma migration plan --name <slug>` (pass `--from <last migration dir>` when there is no `db` ref; destructive changes need `--delete` / `--rename` / `--convert`);
   3. fill any `placeholder(...)` in the generated `migration.ts`, then `node <dir>/migration.ts` to re-emit `ops.json`;
   4. `prisma db migrate --advance-ref db`.
-- Queries: `db.orm.public.<Model>`; `connectDatabase()` from `packages/db/src/prisma/db.ts`.
+- Queries: `db.orm.public.<Model>`; `connectDatabase()` from `packages/database/src/prisma/db.ts`.
 - Running `pnpm prisma ...` can fail with a permission error on `node_modules/.bin` (pnpm reinstalls first); use `make db.sh` or `./node_modules/.bin/prisma`.
 
 ### Schema conventions
@@ -49,12 +50,15 @@ Prisma 8 (formerly "Prisma Next") is not Prisma 7: no `schema.prisma` / `@prisma
 
 ## Api architecture (DDD + CQRS)
 
+Pattern: a modular monolith, hexagonal (ports and adapters) inside each context, DDD building blocks, light CQRS, and domain events between contexts. Rationale and the term-to-folder map: `ideas/architecture/index.md`.
+
 The api is split into bounded contexts (`users`, `auth`, `storage`, `pages`, `geo`, ..., matching `ideas/`), each a Nest module under `apps/api/src/<context>/` with these layers:
 
 ```
 <context>/
   domain/          entities, value objects, domain errors, repository interfaces
   application/
+    ports/         interfaces + tokens for technical services only handlers use (tokens, mail, URLs)
     commands/      <verb>-<noun>.command.ts + .handler.ts (writes)
     queries/       get-<noun>.query.ts + .handler.ts (reads)
   infrastructure/  repository implementations (Prisma), external services
@@ -64,6 +68,7 @@ The api is split into bounded contexts (`users`, `auth`, `storage`, `pages`, `ge
 ```
 
 - **Dependencies point inwards**: `http` -> `application` -> `domain`; `infrastructure` implements `domain` interfaces. `domain/` imports nothing from Nest, Prisma or `@packages/*`.
+- **Ports**: a port lives in the innermost layer that uses it. Repository interfaces go in `domain/`; technical services only handlers need (`TokenService`, `ConfigReader`, `WebUrls`) go in `application/ports/`. Adapters in `infrastructure/` implement them, bound by token in `<context>.module.ts`. `src/architecture.spec.ts` fails the tests when `domain/` or `application/` imports an adapter layer, or a context imports another one's internals (only its `application/` and `domain/events/` are public).
 - **Commands** (`@nestjs/cqrs` `CommandBus`) change state. A handler loads the aggregate through its repository, calls domain methods, saves it, and returns at most the new id. Business rules (e.g. "email unique among non-deleted users", "only `password` identities have a hash") live in the domain, not the controller or the handler.
 - **Queries** (`QueryBus`) never change state. They may skip the domain and read with `db.orm` / `db.sql` straight into response shapes.
 - **Repositories** exist per aggregate root (`User` owns its `UserIdentity` rows) and are bound by a token: `{ provide: USER_REPOSITORY, useClass: PrismaUserRepository }`. Only infrastructure touches `@InjectDb()`.

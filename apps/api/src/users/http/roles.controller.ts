@@ -22,12 +22,12 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreateRoleCommand } from "../application/commands/create-role.command.js";
 import { DeleteRoleCommand } from "../application/commands/delete-role.command.js";
 import { UpdateRoleCommand } from "../application/commands/update-role.command.js";

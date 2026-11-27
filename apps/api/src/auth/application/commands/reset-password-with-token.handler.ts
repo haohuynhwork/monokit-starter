@@ -2,13 +2,15 @@ import { Inject } from "@nestjs/common";
 import {
   CommandBus,
   CommandHandler,
+  EventBus,
   type ICommandHandler,
   QueryBus,
 } from "@nestjs/cqrs";
 import { ResetPasswordCommand } from "../../../users/application/commands/reset-password.command.js";
 import { FindPasswordResetAccountQuery } from "../../../users/application/queries/find-password-reset-account.query.js";
 import { InvalidResetTokenError } from "../../domain/auth.errors.js";
-import { TOKEN_SERVICE, type TokenService } from "../../domain/tokens.js";
+import { PasswordResetEvent } from "../../domain/events/password-reset.event.js";
+import { TOKEN_SERVICE, type TokenService } from "../ports/token-service.js";
 import { ResetPasswordWithTokenCommand } from "./reset-password-with-token.command.js";
 import { RevokeAllSessionsCommand } from "./revoke-all-sessions.command.js";
 
@@ -23,12 +25,14 @@ export class ResetPasswordWithTokenHandler
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
     @Inject(TOKEN_SERVICE) private readonly tokens: TokenService,
+    private readonly events: EventBus,
   ) {}
 
   async execute({
     token,
     newPassword,
     notify,
+    meta,
   }: ResetPasswordWithTokenCommand): Promise<void> {
     let claims: {
       userId: bigint;
@@ -51,6 +55,9 @@ export class ResetPasswordWithTokenHandler
       new ResetPasswordCommand(account.userId, newPassword, notify),
     );
     // Whoever had the old password may hold a session
-    await this.commands.execute(new RevokeAllSessionsCommand(account.userId));
+    await this.commands.execute(
+      new RevokeAllSessionsCommand(account.userId, "password_reset", meta),
+    );
+    this.events.publish(new PasswordResetEvent(account.userId, meta));
   }
 }

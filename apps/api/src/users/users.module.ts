@@ -15,6 +15,7 @@ import { FindPasswordResetAccountHandler } from "./application/queries/find-pass
 import { GetRolePermissionsHandler } from "./application/queries/get-role-permissions.handler.js";
 import { GetSessionUserHandler } from "./application/queries/get-session-user.handler.js";
 import { GetUserHandler } from "./application/queries/get-user.handler.js";
+import { GetUserSummariesHandler } from "./application/queries/get-user-summaries.handler.js";
 import { ListActiveUserIdsHandler } from "./application/queries/list-active-user-ids.handler.js";
 import { ListPermissionsHandler } from "./application/queries/list-permissions.handler.js";
 import { ListRolesHandler } from "./application/queries/list-roles.handler.js";
@@ -75,6 +76,7 @@ import { RoleSyncService } from "./infrastructure/role-sync.service.js";
     SetAvatarHandler,
     RemoveAvatarHandler,
     GetUserHandler,
+    GetUserSummariesHandler,
     GetSessionUserHandler,
     ListUsersHandler,
     ListPermissionsHandler,

@@ -1,50 +1,28 @@
 import { Inject } from "@nestjs/common";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
-import { type Db, InjectDb } from "@packages/nest";
 import { maskSecrets } from "../../domain/config.js";
-import {
-  CONFIG_CIPHER,
-  type ConfigCipher,
-} from "../../domain/config-cipher.js";
 import {
   CONFIG_KEYS,
   type ConfigValues,
   defaults,
-  isConfigKey,
 } from "../../domain/config-keys.js";
-import { unseal } from "../../infrastructure/sealed-value.js";
+import {
+  CONFIG_READER,
+  type ConfigReader,
+  type StoredConfig,
+} from "../ports/config-reader.js";
 import { GetConfigQuery } from "./get-config.query.js";
 import { GetPublicConfigsQuery } from "./get-public-configs.query.js";
 import { type ConfigView, ListConfigsQuery } from "./list-configs.query.js";
 
-// Small table (one row per set key), so every read loads all of it.
-// Values come back decrypted.
-async function loadRows(db: Db, cipher: ConfigCipher) {
-  const rows = await db.orm.public.Config.select(
-    "key",
-    "value",
-    "updatedAt",
-  ).all();
-  // Rows for keys removed from the registry are ignored
-  return rows
-    .filter((r) => isConfigKey(r.key))
-    .map((r) => ({
-      ...r,
-      value: unseal(cipher, r.key, r.value),
-    }));
-}
-
 @QueryHandler(GetConfigQuery)
 export class GetConfigHandler implements IQueryHandler<GetConfigQuery> {
-  constructor(
-    @InjectDb() private readonly db: Db,
-    @Inject(CONFIG_CIPHER) private readonly cipher: ConfigCipher,
-  ) {}
+  constructor(@Inject(CONFIG_READER) private readonly configs: ConfigReader) {}
 
   // Secrets included: for the api's own use, never sent as is
   async execute(): Promise<ConfigValues> {
     const values: Record<string, unknown> = defaults();
-    for (const row of await loadRows(this.db, this.cipher)) {
+    for (const row of await this.configs.loadAll()) {
       values[row.key] = row.value;
     }
     return values as ConfigValues;
@@ -69,14 +47,11 @@ export class GetPublicConfigsHandler
 
 @QueryHandler(ListConfigsQuery)
 export class ListConfigsHandler implements IQueryHandler<ListConfigsQuery> {
-  constructor(
-    @InjectDb() private readonly db: Db,
-    @Inject(CONFIG_CIPHER) private readonly cipher: ConfigCipher,
-  ) {}
+  constructor(@Inject(CONFIG_READER) private readonly configs: ConfigReader) {}
 
   async execute(): Promise<ConfigView[]> {
-    const rows = new Map<string, Awaited<ReturnType<typeof loadRows>>[number]>(
-      (await loadRows(this.db, this.cipher)).map((r) => [
+    const rows = new Map<string, StoredConfig>(
+      (await this.configs.loadAll()).map((r) => [
         r.key,
         r,
       ]),

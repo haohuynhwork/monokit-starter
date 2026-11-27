@@ -1,6 +1,10 @@
-import type { CookieOptions, Request, Response } from "express";
+import type {
+  NodeCookieOptions as CookieOptions,
+  NodeRequest as Request,
+  NodeResponse as Response,
+} from "@nestjs/platform-node";
 import { API_PREFIX } from "../../common/http/setup/api-prefix.js";
-import type { TokenPair } from "../domain/tokens.js";
+import type { TokenPair } from "../application/ports/token-service.js";
 
 // For the browser admin: tokens in HttpOnly cookies, so page scripts can't
 // read them. SameSite=Lax keeps them off cross-site POSTs (CSRF).
@@ -42,8 +46,12 @@ export function clearAuthCookies(res: Response): void {
 }
 
 export function readCookie(req: Request, name: string): string | undefined {
-  const value: unknown = (req.cookies as Record<string, unknown> | undefined)?.[
-    name
-  ];
+  const value: unknown = (
+    (
+      req as Request & {
+        cookies?: unknown;
+      }
+    ).cookies as Record<string, unknown> | undefined
+  )?.[name];
   return typeof value === "string" && value ? value : undefined;
 }

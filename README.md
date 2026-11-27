@@ -18,7 +18,7 @@ A pnpm monorepo for starting new projects:
 make env            # .env from .env.example; set the secrets
 pnpm install
 make up             # Postgres + Valkey in Docker
-make db.sh c="prisma db migrate"   # apply packages/db/migrations
+make db.sh c="prisma db migrate"   # apply packages/database/migrations
 make seed           # admin@, editor@, author@example.com (SEED_PASSWORD)
 make dev            # packages (watch) + api + web
 ```

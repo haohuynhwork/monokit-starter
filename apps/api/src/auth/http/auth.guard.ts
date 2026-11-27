@@ -13,8 +13,11 @@ import {
   PERMISSIONS_REQUIRED,
 } from "../../common/http/guards/auth.decorators.js";
 import { requestOf } from "../../common/http/request/request.js";
+import {
+  TOKEN_SERVICE,
+  type TokenService,
+} from "../application/ports/token-service.js";
 import { InvalidTokenError } from "../domain/auth.errors.js";
-import { TOKEN_SERVICE, type TokenService } from "../domain/tokens.js";
 import { ACCESS_COOKIE, readCookie } from "./auth-cookies.js";
 import { PermissionResolver } from "./permission-resolver.js";
 

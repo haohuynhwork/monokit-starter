@@ -11,7 +11,7 @@ import {
   TOKEN_SERVICE,
   type TokenPair,
   type TokenService,
-} from "../../domain/tokens.js";
+} from "../ports/token-service.js";
 import { sessionTokens } from "../session-tokens.js";
 import { StartSessionCommand } from "./start-session.command.js";
 

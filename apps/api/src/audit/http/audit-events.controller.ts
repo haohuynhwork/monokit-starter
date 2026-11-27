@@ -1,13 +1,17 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
-import { RequirePermission } from "../../common/http/guards/auth.decorators.js";
+import {
+  type AuthUser,
+  CurrentUser,
+  RequirePermission,
+} from "../../common/http/guards/auth.decorators.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   type AuditEventPage,
   decodeCursor,
@@ -39,6 +43,7 @@ export class AuditEventsController {
   list(
     @Query(new ZodValidationPipe(listAuditEventsSchema))
     query: ListAuditEventsDto,
+    @CurrentUser() user: AuthUser,
   ): Promise<AuditEventPage> {
     const cursor = query.cursor ? decodeCursor(query.cursor) : null;
     if (query.cursor && !cursor) {
@@ -56,6 +61,7 @@ export class AuditEventsController {
         },
         query.limit,
         cursor,
+        user.permissions.has("user:manage"),
       ),
     );
   }

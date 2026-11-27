@@ -15,7 +15,8 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
-import { FileInterceptor } from "@nestjs/platform-express";
+import type { NodeResponse as Response } from "@nestjs/platform-node";
+import { FileInterceptor } from "@nestjs/platform-node";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -25,21 +26,25 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
-import type { Response } from "express";
+import {
+  metaOf,
+  type Actor as RequestActor,
+} from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   Public,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreateFolderCommand } from "../application/commands/create-folder.command.js";
 import { CreateLinkCommand } from "../application/commands/create-link.command.js";
 import { DeleteAssetCommand } from "../application/commands/delete-asset.command.js";
@@ -276,7 +281,7 @@ export class AssetsController {
       new UploadAssetCommand(
         file.buffer,
         file.originalname,
-        LIBRARY_POLICY,
+        "library",
         body.visibility,
         toActor(user),
         toId(body.parentId),
@@ -292,6 +297,7 @@ export class AssetsController {
   @ApiZodBody(updateAssetSchema)
   @ApiZodResponse(assetViewSchema)
   async update(
+    @CurrentActor() requestActor: RequestActor,
     @CurrentUser() user: AuthUser,
     @Param("id", IdPipe) id: bigint,
     @Body(new ZodValidationPipe(updateAssetSchema)) body: UpdateAssetDto,
@@ -308,7 +314,12 @@ export class AssetsController {
     }
     if (body.visibility !== undefined) {
       await this.commands.execute(
-        new SetAssetVisibilityCommand(id, body.visibility, toActor(user)),
+        new SetAssetVisibilityCommand(
+          id,
+          body.visibility,
+          toActor(user),
+          metaOf(requestActor),
+        ),
       );
     }
     return this.get(id, user);
@@ -341,9 +352,12 @@ export class AssetsController {
   @ApiFailResponse(409, "Something in it is still in use")
   async remove(
     @CurrentUser() user: AuthUser,
+    @CurrentActor() requestActor: RequestActor,
     @Param("id", IdPipe) id: bigint,
   ): Promise<void> {
-    await this.commands.execute(new DeleteAssetCommand(id, toActor(user)));
+    await this.commands.execute(
+      new DeleteAssetCommand(id, toActor(user), metaOf(requestActor)),
+    );
   }
 
   // Private files through the short-lived signed link in AssetView.url.

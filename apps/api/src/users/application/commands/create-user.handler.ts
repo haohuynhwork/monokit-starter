@@ -1,6 +1,8 @@
 import { Inject } from "@nestjs/common";
-import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import { CommandHandler, EventBus, type ICommandHandler } from "@nestjs/cqrs";
+import { metaOf } from "../../../common/domain/actor.js";
 import { Email } from "../../domain/email.js";
+import { UserCreatedEvent } from "../../domain/events/user-created.event.js";
 import {
   PASSWORD_HASHER,
   Password,
@@ -25,6 +27,7 @@ export class CreateUserHandler implements ICommandHandler<CreateUserCommand> {
     @Inject(USER_REPOSITORY) private readonly users: UserRepository,
     @Inject(PASSWORD_HASHER) private readonly hasher: PasswordHasher,
     @Inject(PHONE_PARSER) private readonly phones: PhoneParser,
+    private readonly events: EventBus,
   ) {}
 
   async execute(command: CreateUserCommand): Promise<bigint> {
@@ -46,6 +49,16 @@ export class CreateUserHandler implements ICommandHandler<CreateUserCommand> {
       role: command.role,
     });
     await this.users.save(user);
-    return user.id!;
+    const id = user.id!;
+    // After the commit
+    this.events.publish(
+      new UserCreatedEvent(
+        id,
+        user.role,
+        command.actor.userId,
+        metaOf(command.actor),
+      ),
+    );
+    return id;
   }
 }

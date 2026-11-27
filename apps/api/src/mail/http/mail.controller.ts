@@ -6,12 +6,12 @@ import {
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { SendTestEmailCommand } from "../application/commands/send-test-email.command.js";
 import {
   type SendTestEmailDto,

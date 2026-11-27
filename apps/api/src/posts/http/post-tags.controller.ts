@@ -22,13 +22,13 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { DeletePostTagCommand } from "../application/commands/delete-post-tag.command.js";
 import { RenamePostTagCommand } from "../application/commands/rename-post-tag.command.js";
 import {

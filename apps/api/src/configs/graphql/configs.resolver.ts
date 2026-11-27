@@ -1,8 +1,10 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { type Actor } from "../../common/domain/actor.js";
 import { JSONScalar } from "../../common/graphql/json.scalar.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   Public,
   RequirePermission,
@@ -76,8 +78,11 @@ export class ConfigsResolver {
   @Mutation(() => Boolean, {
     description: "Reset a setting to its default",
   })
-  async resetConfig(@Args("key", keyArg) key: string): Promise<boolean> {
-    await this.commands.execute(new ResetConfigCommand(key));
+  async resetConfig(
+    @CurrentActor() requestActor: Actor,
+    @Args("key", keyArg) key: string,
+  ): Promise<boolean> {
+    await this.commands.execute(new ResetConfigCommand(key, requestActor));
     return true;
   }
 }

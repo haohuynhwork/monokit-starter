@@ -2,8 +2,11 @@ import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../common/http/guards/auth.decorators.js";
-import { ApiZodQuery, ApiZodResponse } from "../../common/http/setup/openapi.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import {
+  ApiZodQuery,
+  ApiZodResponse,
+} from "../../common/http/setup/openapi.js";
 import type { RegionView } from "../application/queries/region.view.js";
 import {
   type ListRegionsDto,

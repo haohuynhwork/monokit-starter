@@ -268,6 +268,9 @@ export class Order {
   get status(): OrderStatus {
     return this.props.status;
   }
+  get paymentStatus(): PaymentStatus {
+    return this.props.paymentStatus;
+  }
   get items(): readonly OrderItem[] {
     return this.props.items;
   }

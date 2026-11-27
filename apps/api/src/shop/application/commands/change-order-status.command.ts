@@ -1,4 +1,5 @@
 import { Command } from "@nestjs/cqrs";
+import type { RequestMeta } from "../../../common/domain/actor.js";
 import type { OrderStatus } from "../../domain/order.js";
 import type { Actor } from "../../domain/shop.js";
 
@@ -9,6 +10,8 @@ export class ChangeOrderStatusCommand extends Command<void> {
     readonly status: OrderStatus,
     readonly trackingNumber: string | null | undefined,
     readonly actor: Actor,
+    // Request context, for audit
+    readonly meta?: RequestMeta,
   ) {
     super();
   }

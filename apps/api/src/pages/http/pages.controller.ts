@@ -16,18 +16,20 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
+import { type Actor } from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreatePageCommand } from "../application/commands/create-page.command.js";
 import { DeletePageCommand } from "../application/commands/delete-page.command.js";
 import { MovePageCommand } from "../application/commands/move-page.command.js";
@@ -144,11 +146,16 @@ export class PagesController {
   @ApiZodBody(publishPageSchema)
   @ApiZodResponse(pageViewSchema)
   async publish(
+    @CurrentActor() requestActor: Actor,
     @Param("id", IdPipe) id: bigint,
     @Body(new ZodValidationPipe(publishPageSchema)) body: PublishPageDto,
   ): Promise<PageView> {
     await this.commands.execute(
-      new PublishPageCommand(id, body.at ? new Date(body.at) : undefined),
+      new PublishPageCommand(
+        id,
+        body.at ? new Date(body.at) : undefined,
+        requestActor,
+      ),
     );
     return this.get(id);
   }
@@ -159,8 +166,11 @@ export class PagesController {
     summary: "Back to draft",
   })
   @ApiZodResponse(pageViewSchema)
-  async unpublish(@Param("id", IdPipe) id: bigint): Promise<PageView> {
-    await this.commands.execute(new UnpublishPageCommand(id));
+  async unpublish(
+    @CurrentActor() requestActor: Actor,
+    @Param("id", IdPipe) id: bigint,
+  ): Promise<PageView> {
+    await this.commands.execute(new UnpublishPageCommand(id, requestActor));
     return this.get(id);
   }
 
@@ -170,8 +180,11 @@ export class PagesController {
     summary: "Delete (refused while it has child pages)",
   })
   @ApiNoContentResponse()
-  async remove(@Param("id", IdPipe) id: bigint): Promise<void> {
-    await this.commands.execute(new DeletePageCommand(id));
+  async remove(
+    @CurrentActor() requestActor: Actor,
+    @Param("id", IdPipe) id: bigint,
+  ): Promise<void> {
+    await this.commands.execute(new DeletePageCommand(id, requestActor));
   }
 
   private get(id: bigint): Promise<PageView> {

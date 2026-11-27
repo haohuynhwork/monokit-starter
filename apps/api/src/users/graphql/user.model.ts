@@ -152,6 +152,11 @@ export class UserPermissionsModel {
   roles!: UserRole[];
 
   @Field(() => [
+    UserRoleEnum,
+  ])
+  systemRoles!: UserRole[];
+
+  @Field(() => [
     UserPermissionModel,
   ])
   permissions!: UserPermissionModel[];

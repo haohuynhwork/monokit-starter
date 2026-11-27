@@ -9,10 +9,10 @@ import { ResetPasswordWithTokenHandler } from "./application/commands/reset-pass
 import { RevokeAllSessionsHandler } from "./application/commands/revoke-all-sessions.handler.js";
 import { RevokeSessionHandler } from "./application/commands/revoke-session.handler.js";
 import { StartSessionHandler } from "./application/commands/start-session.handler.js";
+import { TOKEN_SERVICE } from "./application/ports/token-service.js";
 import { ListSessionsHandler } from "./application/queries/list-sessions.handler.js";
 import { VerifyWsTicketHandler } from "./application/queries/verify-ws-ticket.handler.js";
 import { SESSION_REPOSITORY } from "./domain/session.repository.js";
-import { TOKEN_SERVICE } from "./domain/tokens.js";
 import { AuthResolver } from "./graphql/auth.resolver.js";
 import { WsAuthenticator } from "./graphql/ws-authenticator.js";
 import { AuthController } from "./http/auth.controller.js";

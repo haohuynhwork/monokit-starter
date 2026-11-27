@@ -18,12 +18,16 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -31,8 +35,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreateProductCommand } from "../application/commands/create-product.command.js";
 import { DeleteProductCommand } from "../application/commands/delete-product.command.js";
 import { EnsureProductFolderCommand } from "../application/commands/ensure-product-folder.command.js";
@@ -192,10 +194,13 @@ export class ProductsController {
   })
   @ApiNoContentResponse()
   async remove(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Param("id", IdPipe) id: bigint,
   ): Promise<void> {
-    await this.commands.execute(new DeleteProductCommand(id, user));
+    await this.commands.execute(
+      new DeleteProductCommand(id, user, metaOf(requestActor)),
+    );
   }
 
   private async get(id: bigint): Promise<ProductView> {

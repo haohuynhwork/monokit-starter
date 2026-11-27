@@ -87,6 +87,9 @@ export class Post {
   get slug(): string | null {
     return this.props.slug;
   }
+  get title(): string {
+    return this.props.title;
+  }
   get content(): string {
     return this.props.content;
   }

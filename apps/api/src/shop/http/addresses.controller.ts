@@ -21,12 +21,12 @@ import {
   CurrentUser,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { DeleteAddressCommand } from "../application/commands/delete-address.command.js";
 import { SaveAddressCommand } from "../application/commands/save-address.command.js";
 import { ListAddressesQuery } from "../application/queries/list-addresses.query.js";

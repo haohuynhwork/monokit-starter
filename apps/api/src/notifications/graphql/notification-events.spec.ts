@@ -7,7 +7,7 @@ import { GraphQLModule } from "@nestjs/graphql";
 import { Test } from "@nestjs/testing";
 import { type Client, createClient } from "graphql-ws";
 import WebSocket from "ws";
-import { TOKEN_SERVICE } from "../../auth/domain/tokens.js";
+import { TOKEN_SERVICE } from "../../auth/application/ports/token-service.js";
 import { AuthGuard } from "../../auth/http/auth.guard.js";
 import { PermissionResolver } from "../../auth/http/permission-resolver.js";
 import { testPermissionResolver } from "../../auth/http/permission-resolver.testing.js";

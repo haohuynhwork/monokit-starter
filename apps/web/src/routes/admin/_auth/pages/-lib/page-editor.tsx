@@ -19,6 +19,7 @@ import { Textarea } from "@packages/ui/components/textarea";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { useState, useTransition } from "react";
+import { type BlockChoices, BlockEditor } from "@/components/blocks/block-editor";
 import type {
   LayoutOverrides,
   Page,
@@ -33,7 +34,6 @@ import {
   savePage,
   unpublishPage,
 } from "./actions";
-import { type BlockChoices, BlockEditor } from "./block-editor";
 import { LAYOUT_CHOICES, TEMPLATE_LABELS } from "./layout-fields";
 
 // The public site's origin (empty: same origin as the panel)

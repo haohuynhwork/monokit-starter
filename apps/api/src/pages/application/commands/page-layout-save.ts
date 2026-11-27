@@ -5,7 +5,7 @@ import type { PageLayout } from "../../domain/page-layout.js";
 import type { PageLayoutRepository } from "../../domain/page-layout.repository.js";
 import { attachFiles, findFileIds } from "../page-files.js";
 
-// Sidebar rich text cleaned, files checked, saved, files attached
+// Rich text (sidebar, header, footer) cleaned, files checked, saved, files attached
 export async function saveLayout(
   layout: PageLayout,
   deps: {
@@ -15,8 +15,8 @@ export async function saveLayout(
     queries: QueryBus;
   },
 ): Promise<void> {
-  layout.replaceSidebarBlocks(
-    sanitizeBlocks(layout.sidebarBlocks(), (h) => deps.sanitizer.sanitize(h)),
+  layout.cleanBlocks((blocks) =>
+    sanitizeBlocks(blocks, (h) => deps.sanitizer.sanitize(h)),
   );
   const fileIds = await findFileIds(
     deps.queries,

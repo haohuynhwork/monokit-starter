@@ -7,7 +7,7 @@
 -include .make.env
 export
 
-DB      := pnpm --filter @packages/db
+DB      := pnpm --filter @packages/database
 COMPOSE := docker compose
 PROD    := docker compose -f compose.prod.yaml
 # Runs a database command inside the dev stack (uses the container's DATABASE_URL)
@@ -61,7 +61,7 @@ api.sh: ## Shell in apps/api (c="pnpm test")
 web.sh: ## Shell in apps/web (c="pnpm lint")
 	@./make/web.sh $(c)
 
-db.sh: ## Shell in packages/db (c="prisma db verify")
+db.sh: ## Shell in packages/database (c="prisma db verify")
 	@./make/db.sh $(c)
 
 dev\:api.sh: api.sh ## Same as api.sh
@@ -132,7 +132,7 @@ migrate: ## Apply migrations
 migrate-debug: ## Apply migrations, paused until VS Code attaches on 9232
 	pnpm docker:debug:migrate
 
-seed: ## Seed example users (needs SEED_PASSWORD in .env and a migrated db)
+seed: ## Seed example data (needs SEED_PASSWORD in .env and a migrated db; SEED_RESET_HOME=1 rewrites /home)
 	@./make/api.sh pnpm seed
 
 hash-password: ## Print an argon2 hash for a password (prompts, or reads stdin)

@@ -1,5 +1,5 @@
 import { Query } from "@nestjs/cqrs";
-import type { AuthUser } from "../../../common/http/guards/auth.decorators.js";
+import type { AuthUser } from "../../../common/domain/auth-user.js";
 
 // For realtime sockets: who a socket ticket was issued to (role read fresh),
 // or null when it is invalid, expired, or the user can no longer sign in

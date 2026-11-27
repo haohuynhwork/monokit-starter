@@ -5,13 +5,16 @@ import {
   type ICommandHandler,
   QueryBus,
 } from "@nestjs/cqrs";
-import { webUrl } from "../../../common/infrastructure/web-path.js";
+import {
+  WEB_URLS,
+  type WebUrls,
+} from "../../../common/application/ports/web-urls.js";
 import { SendEmailCommand } from "../../../mail/application/commands/send-email.command.js";
 import {
   FindPasswordResetAccountQuery,
   type PasswordResetAccount,
 } from "../../../users/application/queries/find-password-reset-account.query.js";
-import { TOKEN_SERVICE, type TokenService } from "../../domain/tokens.js";
+import { TOKEN_SERVICE, type TokenService } from "../ports/token-service.js";
 import { RequestPasswordResetCommand } from "./request-password-reset.command.js";
 
 @CommandHandler(RequestPasswordResetCommand)
@@ -24,6 +27,7 @@ export class RequestPasswordResetHandler
     private readonly commands: CommandBus,
     private readonly queries: QueryBus,
     @Inject(TOKEN_SERVICE) private readonly tokens: TokenService,
+    @Inject(WEB_URLS) private readonly web: WebUrls,
   ) {}
 
   async execute({ email }: RequestPasswordResetCommand): Promise<void> {
@@ -45,7 +49,7 @@ export class RequestPasswordResetHandler
   }
 
   private async send(account: PasswordResetAccount): Promise<void> {
-    const base = webUrl();
+    const base = this.web.webUrl();
     if (!base) {
       this.logger.warn(
         `Reset requested for user ${account.userId}, but PUBLIC_WEB_URL is unset; no mail sent`,

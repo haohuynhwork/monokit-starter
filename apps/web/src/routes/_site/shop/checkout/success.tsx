@@ -83,7 +83,7 @@ function Placed() {
               : "Pay the courier when it arrives."}
           </p>
         </div>
-        <div className="w-full rounded-lg border p-4 text-left text-sm">
+        <div className="w-full rounded-lg border bg-card p-4 text-left text-sm">
           <ul className="flex flex-col gap-2">
             {order.items.map((item, i) => (
               // Order lines have no id and never change

@@ -8,3 +8,116 @@
 :root {
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Public site palette (colorhunt fef3e2 / f4ae52 / d4621a / 2a1a0e).
+   Applied to the whole document while the site layout is mounted
+   (data-site-theme in routes/_site.tsx), so portalled popovers, dialogs
+   and menus get it too; the admin panel keeps the neutral theme. */
+:root:has([data-site-theme]) {
+  --background: #fef3e2;
+  --canvas: #fef2e1;
+  --foreground: #2a1a0e;
+  --card: #fffdf8;
+  --card-foreground: #2a1a0e;
+  --popover: #fffdf8;
+  --popover-foreground: #2a1a0e;
+  --primary: #f3ac53;
+  --primary-foreground: #2a1a0e;
+  --secondary: #d4621a;
+  --secondary-foreground: #fef3e2;
+  --muted: #f9e2c2;
+  --muted-foreground: #6b4a32;
+  --accent: #f8d6a4;
+  --accent-foreground: #2a1a0e;
+  --border: #efd2a8;
+  --input: #e8c597;
+  --ring: #f4ae52;
+  --chart-1: #f3ac53;
+  --chart-2: #d4621a;
+  --chart-3: #2a1a0e;
+  --chart-4: #8a4a1e;
+  --chart-5: #f9d9a8;
+}
+
+:root.dark:has([data-site-theme]) {
+  --background: #2a1a0e;
+  --canvas: #22150b;
+  --foreground: #fef3e2;
+  --card: #362313;
+  --card-foreground: #fef3e2;
+  --popover: #362313;
+  --popover-foreground: #fef3e2;
+  --primary: #f3ac53;
+  --primary-foreground: #2a1a0e;
+  --secondary: #d4621a;
+  --secondary-foreground: #fef3e2;
+  --muted: #3d2816;
+  --muted-foreground: #d9bfa0;
+  --accent: #4a3019;
+  --accent-foreground: #fef3e2;
+  --border: rgb(254 243 226 / 12%);
+  --input: rgb(254 243 226 / 18%);
+  --ring: #d4621a;
+}
+
+/* Rich-text bodies (content.css) on the site: palette accents. Higher
+   specificity than .app_content, so no content.css rebuild is needed. */
+[data-site-theme] .app_content {
+  --tw-prose-bullets: var(--secondary);
+  --tw-prose-counters: var(--primary);
+  --tw-prose-quote-borders: var(--secondary);
+  --tw-prose-hr: var(--secondary);
+}
+
+/* Checkboxes and radios on the site in the primary color with a dark mark.
+   Native `accent-color` can't do it: browsers draw light accents washed
+   out and pick the mark color themselves. Still real inputs, so forms and
+   keyboard work unchanged. */
+[data-site-theme] :is(input[type="checkbox"], input[type="radio"]) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  margin-inline: 0;
+  border: 1px solid var(--input);
+  border-radius: 0.25rem;
+  background: var(--card);
+  cursor: pointer;
+}
+[data-site-theme] input[type="radio"] {
+  border-radius: 9999px;
+}
+[data-site-theme] :is(input[type="checkbox"], input[type="radio"]):checked {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+[data-site-theme] input[type="checkbox"]:checked::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--primary-foreground);
+  /* lucide "check" */
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+/* Radios: primary ring with a primary dot on the light fill */
+/* The dot is the radio's own primary fill, with an inset shadow drawing
+   the light gap. One box paints ring, gap and dot, so they stay centered
+   at any zoom or display scale (a ::before dot rounds separately and
+   drifts a pixel at 125%/150%). */
+[data-site-theme] input[type="radio"]:checked {
+  background: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--card);
+}
+[data-site-theme]
+  :is(input[type="checkbox"], input[type="radio"]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+[data-site-theme] :is(input[type="checkbox"], input[type="radio"]):disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

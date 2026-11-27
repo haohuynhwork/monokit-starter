@@ -1,7 +1,9 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { type Actor } from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
@@ -132,6 +134,7 @@ export class PagesResolver {
     description: "Publish now, or schedule with a future `at` (ISO 8601)",
   })
   async publishPage(
+    @CurrentActor() requestActor: Actor,
     @Args("id", idArg, IdPipe) id: bigint,
     @Args("at", {
       type: () => String,
@@ -145,7 +148,11 @@ export class PagesResolver {
       at: at ?? undefined,
     });
     await this.commands.execute(
-      new PublishPageCommand(id, body.at ? new Date(body.at) : undefined),
+      new PublishPageCommand(
+        id,
+        body.at ? new Date(body.at) : undefined,
+        requestActor,
+      ),
     );
     return getPage(this.queries, id);
   }
@@ -154,17 +161,21 @@ export class PagesResolver {
     description: "Back to draft",
   })
   async unpublishPage(
+    @CurrentActor() requestActor: Actor,
     @Args("id", idArg, IdPipe) id: bigint,
   ): Promise<PageView> {
-    await this.commands.execute(new UnpublishPageCommand(id));
+    await this.commands.execute(new UnpublishPageCommand(id, requestActor));
     return getPage(this.queries, id);
   }
 
   @Mutation(() => Boolean, {
     description: "Delete (refused while it has child pages)",
   })
-  async deletePage(@Args("id", idArg, IdPipe) id: bigint): Promise<boolean> {
-    await this.commands.execute(new DeletePageCommand(id));
+  async deletePage(
+    @CurrentActor() requestActor: Actor,
+    @Args("id", idArg, IdPipe) id: bigint,
+  ): Promise<boolean> {
+    await this.commands.execute(new DeletePageCommand(id, requestActor));
     return true;
   }
 }

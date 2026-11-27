@@ -2,6 +2,7 @@ import { Button } from "@packages/ui/components/button";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { emptyText } from "@/components/empty-row";
+import { Pager } from "@/components/pager";
 import { api, type User } from "@/lib/api";
 import { isAdmin } from "@/lib/auth";
 import { oneOf, pageParam, textParam, toQuery } from "@/lib/search";
@@ -104,7 +105,6 @@ function UsersList() {
     );
   }
   const { users, roles, total, error } = data;
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   // The URL holds the filters; filtering starts again at page 1
   const filter = (e: FormEvent<HTMLFormElement>) => {
@@ -182,54 +182,7 @@ function UsersList() {
         />
       )}
 
-      {total > PAGE_SIZE && (
-        <nav
-          aria-label="Pages"
-          className="flex items-center justify-end gap-2 text-sm text-muted-foreground"
-        >
-          <span>
-            {(page - 1) * PAGE_SIZE + 1}–{Math.min(total, page * PAGE_SIZE)} of{" "}
-            {total}
-          </span>
-          {page > 1 ? (
-            <Button variant="outline" size="sm" asChild>
-              <Link
-                to="."
-                search={(prev) => ({
-                  ...prev,
-                  page: page - 1 > 1 ? page - 1 : undefined,
-                })}
-              >
-                Previous
-              </Link>
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm" disabled>
-              Previous
-            </Button>
-          )}
-          <span>
-            {page} / {pages}
-          </span>
-          {page < pages ? (
-            <Button variant="outline" size="sm" asChild>
-              <Link
-                to="."
-                search={(prev) => ({
-                  ...prev,
-                  page: page + 1,
-                })}
-              >
-                Next
-              </Link>
-            </Button>
-          ) : (
-            <Button variant="outline" size="sm" disabled>
-              Next
-            </Button>
-          )}
-        </nav>
-      )}
+      <Pager page={page} pageSize={PAGE_SIZE} total={total} />
     </>
   );
 }

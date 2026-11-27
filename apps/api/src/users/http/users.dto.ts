@@ -112,6 +112,7 @@ export const userViewSchema = z.object({
 
 export const permissionsViewSchema = z.object({
   roles: z.array(role),
+  systemRoles: z.array(role),
   permissions: z.array(
     z.object({
       key: z.string(),

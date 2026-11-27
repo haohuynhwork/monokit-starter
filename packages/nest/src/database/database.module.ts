@@ -5,7 +5,7 @@ import {
   type OnApplicationBootstrap,
   type OnApplicationShutdown,
 } from "@nestjs/common";
-import { closeDatabase, connectDatabase, db } from "@packages/db";
+import { closeDatabase, connectDatabase, db } from "@packages/database";
 
 export const DB = Symbol("DB");
 export type Db = typeof db;

@@ -15,6 +15,7 @@ import { UpdatePageLayoutHandler } from "./application/commands/update-page-layo
 import { GetMenuHandler } from "./application/queries/get-menu.handler.js";
 import { GetPageHandler } from "./application/queries/get-page.handler.js";
 import { GetPublicPageHandler } from "./application/queries/get-public-page.handler.js";
+import { GetSiteChromeHandler } from "./application/queries/get-site-chrome.handler.js";
 import { IsPagePathTakenHandler } from "./application/queries/is-page-path-taken.handler.js";
 import { ListPageLayoutsHandler } from "./application/queries/list-page-layouts.handler.js";
 import { ListPagesHandler } from "./application/queries/list-pages.handler.js";
@@ -65,6 +66,7 @@ import { PrismaPageLayoutRepository } from "./infrastructure/prisma-page-layout.
     GetPageHandler,
     GetPublicPageHandler,
     GetMenuHandler,
+    GetSiteChromeHandler,
     ListPageLayoutsHandler,
     IsPagePathTakenHandler,
     PagesResolver,

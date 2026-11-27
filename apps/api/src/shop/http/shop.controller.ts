@@ -12,6 +12,8 @@ import { QueryBus } from "@nestjs/cqrs";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -19,8 +21,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { GetProductQuery } from "../application/queries/get-product.query.js";
 import { ListCategoriesQuery } from "../application/queries/list-categories.query.js";
 import { ListGuestWishlistQuery } from "../application/queries/list-guest-wishlist.query.js";

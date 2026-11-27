@@ -10,9 +10,9 @@ import { ApiExceptionFilter } from "../../common/http/responses/api-exception.fi
 import { ResponseInterceptor } from "../../common/http/responses/response.interceptor.js";
 import { LoginCommand } from "../application/commands/login.command.js";
 import { RevokeSessionCommand } from "../application/commands/revoke-session.command.js";
+import { TOKEN_SERVICE } from "../application/ports/token-service.js";
 import { ListSessionsQuery } from "../application/queries/list-sessions.query.js";
 import { InvalidTokenError } from "../domain/auth.errors.js";
-import { TOKEN_SERVICE } from "../domain/tokens.js";
 import { AuthGuard } from "../http/auth.guard.js";
 import { PermissionResolver } from "../http/permission-resolver.js";
 import { testPermissionResolver } from "../http/permission-resolver.testing.js";
@@ -191,6 +191,11 @@ describe("AuthResolver", () => {
         revokeSession: true,
       },
     });
-    expect(command).toHaveBeenCalledWith(new RevokeSessionCommand(1n, 9n));
+    expect(command).toHaveBeenCalledWith(
+      new RevokeSessionCommand(1n, 9n, {
+        ip: "127.0.0.1",
+        userAgent: "test-agent",
+      }),
+    );
   });
 });

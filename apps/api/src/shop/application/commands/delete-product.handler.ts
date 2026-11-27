@@ -1,6 +1,12 @@
 import { Inject } from "@nestjs/common";
-import { CommandBus, CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import {
+  CommandBus,
+  CommandHandler,
+  EventBus,
+  type ICommandHandler,
+} from "@nestjs/cqrs";
 import { DetachAssetsCommand } from "../../../storage/application/commands/detach-assets.command.js";
+import { ProductDeletedEvent } from "../../domain/events/product-deleted.event.js";
 import { imageOwnerIds } from "../../domain/product.js";
 import { ProductNotFoundError } from "../../domain/shop.errors.js";
 import { checkCanEditProduct, checkStaff } from "../../domain/shop.js";
@@ -17,9 +23,14 @@ export class DeleteProductHandler
   constructor(
     @Inject(PRODUCT_REPOSITORY) private readonly products: ProductRepository,
     private readonly commands: CommandBus,
+    private readonly events: EventBus,
   ) {}
 
-  async execute({ productId, actor }: DeleteProductCommand): Promise<void> {
+  async execute({
+    productId,
+    actor,
+    meta,
+  }: DeleteProductCommand): Promise<void> {
     checkStaff(actor);
     const product = await this.products.findById(productId);
     if (!product) {
@@ -29,6 +40,10 @@ export class DeleteProductHandler
     const owners = imageOwnerIds(product.snapshot());
     product.delete(new Date());
     await this.products.save(product);
+    // After the commit
+    this.events.publish(
+      new ProductDeletedEvent(productId, product.name, actor.id, meta),
+    );
     // Frees the images: an asset in a gallery can't be deleted
     await this.products.replaceGallery(productId, []);
     await this.commands.execute(new DetachAssetsCommand("product", productId));

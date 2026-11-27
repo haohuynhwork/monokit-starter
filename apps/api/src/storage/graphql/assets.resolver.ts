@@ -2,7 +2,12 @@ import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Int, Mutation, Query, Resolver } from "@nestjs/graphql";
 import type { z } from "zod";
 import {
+  metaOf,
+  type Actor as RequestActor,
+} from "../../common/domain/actor.js";
+import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
@@ -254,6 +259,7 @@ export class AssetsResolver {
     description: "Rename, change visibility, or change a link's URL",
   })
   async updateAsset(
+    @CurrentActor() requestActor: RequestActor,
     @CurrentUser() user: AuthUser,
     @Args("id", idArg, IdPipe) id: bigint,
     @Args(
@@ -277,7 +283,12 @@ export class AssetsResolver {
     }
     if (body.visibility !== undefined) {
       await this.commands.execute(
-        new SetAssetVisibilityCommand(id, body.visibility, toActor(user)),
+        new SetAssetVisibilityCommand(
+          id,
+          body.visibility,
+          toActor(user),
+          metaOf(requestActor),
+        ),
       );
     }
     return this.get(id, user);

@@ -11,10 +11,11 @@ import { AuditModule } from "./audit/audit.module.js";
 import { AuthModule } from "./auth/auth.module.js";
 import { WsAuthenticator } from "./auth/graphql/ws-authenticator.js";
 import { graphqlWsConfig } from "./common/graphql/graphql-ws.js";
-import { ApiExceptionFilter } from "./common/http/responses/api-exception.filter.js";
 import { rateLimitOptions } from "./common/http/guards/rate-limit.js";
-import { ResponseInterceptor } from "./common/http/responses/response.interceptor.js";
 import { ApiThrottlerGuard } from "./common/http/guards/throttler.guard.js";
+import { ApiExceptionFilter } from "./common/http/responses/api-exception.filter.js";
+import { ResponseInterceptor } from "./common/http/responses/response.interceptor.js";
+import { WebUrlsModule } from "./common/infrastructure/web-urls.module.js";
 import { ConfigsModule } from "./configs/configs.module.js";
 import { ContactModule } from "./contact/contact.module.js";
 import { ContentModule } from "./content/content.module.js";
@@ -45,6 +46,7 @@ import { UsersModule } from "./users/users.module.js";
         graphqlWsConfig((params) => ws.authenticate(params)),
     }),
     AuditModule,
+    WebUrlsModule,
     UsersModule,
     AuthModule,
     StorageModule,

@@ -1,6 +1,6 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Int, Mutation, Query, Resolver } from "@nestjs/graphql";
-import type { Actor } from "../../common/domain/actor.js";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import { PaginatedType, page } from "../../common/graphql/paginated.js";
 import {
   type AuthUser,
@@ -9,8 +9,8 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import { ChangePasswordCommand } from "../application/commands/change-password.command.js";
 import { ChangeUserRoleCommand } from "../application/commands/change-user-role.command.js";
 import { ChangeUserStatusCommand } from "../application/commands/change-user-status.command.js";
@@ -97,6 +97,7 @@ export class UsersResolver {
   })
   async changePassword(
     @CurrentUser() user: AuthUser,
+    @CurrentActor() actor: Actor,
     @Args(
       "input",
       {
@@ -112,6 +113,7 @@ export class UsersResolver {
         input.currentPassword,
         input.newPassword,
         input.notify,
+        metaOf(actor),
       ),
     );
     return true;
@@ -193,6 +195,7 @@ export class UsersResolver {
   })
   @RequirePermission("user:manage")
   async createUser(
+    @CurrentActor() actor: Actor,
     @Args(
       "input",
       {
@@ -204,7 +207,7 @@ export class UsersResolver {
   ): Promise<UserView> {
     const { email, password, role, ...profile } = input;
     const id = await this.commands.execute(
-      new CreateUserCommand(email, password, profile, role),
+      new CreateUserCommand(email, password, profile, role, actor),
     );
     return this.get(id);
   }
@@ -262,6 +265,7 @@ export class UsersResolver {
   })
   @RequirePermission("user:manage")
   async changeUserStatus(
+    @CurrentActor() actor: Actor,
     @Args("id", idArg, IdPipe) id: bigint,
     @Args("status", {
       type: () => UserStatusEnum,
@@ -271,7 +275,9 @@ export class UsersResolver {
     const body = statusArgs.transform({
       status,
     });
-    await this.commands.execute(new ChangeUserStatusCommand(id, body.status));
+    await this.commands.execute(
+      new ChangeUserStatusCommand(id, body.status, actor),
+    );
     return this.get(id);
   }
 

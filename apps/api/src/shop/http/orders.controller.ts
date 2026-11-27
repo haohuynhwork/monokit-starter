@@ -10,12 +10,16 @@ import {
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { ApiBearerAuth, ApiOperation, ApiTags } from "@nestjs/swagger";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -23,8 +27,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { ChangeOrderPaymentCommand } from "../application/commands/change-order-payment.command.js";
 import { ChangeOrderStatusCommand } from "../application/commands/change-order-status.command.js";
 import { GetOrderQuery } from "../application/queries/get-order.query.js";
@@ -97,11 +99,18 @@ export class OrdersController {
   @ApiFailResponse(409, "Transition not allowed, or changed meanwhile")
   async status(
     @CurrentUser() user: AuthUser,
+    @CurrentActor() actor: Actor,
     @Param("id", IdPipe) id: bigint,
     @Body(new ZodValidationPipe(orderStatusSchema)) body: OrderStatusDto,
   ): Promise<OrderView> {
     await this.commands.execute(
-      new ChangeOrderStatusCommand(id, body.status, body.trackingNumber, user),
+      new ChangeOrderStatusCommand(
+        id,
+        body.status,
+        body.trackingNumber,
+        user,
+        metaOf(actor),
+      ),
     );
     return this.get(id);
   }
@@ -114,12 +123,18 @@ export class OrdersController {
   @ApiZodBody(orderPaymentSchema)
   @ApiZodResponse(orderViewSchema)
   async payment(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Param("id", IdPipe) id: bigint,
     @Body(new ZodValidationPipe(orderPaymentSchema)) body: OrderPaymentDto,
   ): Promise<OrderView> {
     await this.commands.execute(
-      new ChangeOrderPaymentCommand(id, body.paymentStatus, user),
+      new ChangeOrderPaymentCommand(
+        id,
+        body.paymentStatus,
+        user,
+        metaOf(requestActor),
+      ),
     );
     return this.get(id);
   }

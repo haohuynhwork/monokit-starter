@@ -40,7 +40,7 @@ export function CartView({
     });
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_20rem]">
+    <div className="grid gap-6 md:grid-cols-[1fr_20rem]">
       <div className="flex flex-col gap-2">
         {available.length > 1 && (
           <label className="flex items-center gap-3 px-4 text-sm">
@@ -64,7 +64,7 @@ export function CartView({
           onSelect={select}
         />
       </div>
-      <aside className="flex h-fit flex-col gap-4 rounded-lg border p-4 md:sticky md:top-20">
+      <aside className="flex h-fit flex-col gap-4 rounded-lg border bg-card p-4 md:sticky md:top-20">
         <dl className="flex items-baseline justify-between">
           <dt className="text-sm text-muted-foreground">
             Subtotal ({units} {units === 1 ? "item" : "items"})

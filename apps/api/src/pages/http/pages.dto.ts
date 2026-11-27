@@ -107,6 +107,11 @@ export const publicPageViewSchema = z.object({
   blocks: z.array(block),
 });
 
+export const siteChromeSchema = z.object({
+  headerBlocks: z.array(block),
+  footerBlocks: z.array(block),
+});
+
 type Menu = {
   title: string;
   path: string;

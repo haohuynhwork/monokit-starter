@@ -1,10 +1,11 @@
-import type { CommandBus, QueryBus } from "@nestjs/cqrs";
+import type { CommandBus, EventBus, QueryBus } from "@nestjs/cqrs";
 import { ResetPasswordCommand } from "../../../users/application/commands/reset-password.command.js";
 import {
   InvalidResetTokenError,
   InvalidTokenError,
 } from "../../domain/auth.errors.js";
-import type { TokenService } from "../../domain/tokens.js";
+import { PasswordResetEvent } from "../../domain/events/password-reset.event.js";
+import type { TokenService } from "../ports/token-service.js";
 import { ResetPasswordWithTokenCommand } from "./reset-password-with-token.command.js";
 import { ResetPasswordWithTokenHandler } from "./reset-password-with-token.handler.js";
 
@@ -23,6 +24,7 @@ function handler(opts: {
   account?: typeof account | null;
 }) {
   const execute = vi.fn().mockResolvedValue(undefined);
+  const publish = vi.fn();
   const tokens = {
     verifyPasswordReset: opts.claims
       ? vi.fn().mockResolvedValue(opts.claims)
@@ -33,6 +35,7 @@ function handler(opts: {
   } as unknown as QueryBus;
   return {
     execute,
+    publish,
     run: () =>
       new ResetPasswordWithTokenHandler(
         {
@@ -40,6 +43,9 @@ function handler(opts: {
         } as unknown as CommandBus,
         queries,
         tokens,
+        {
+          publish,
+        } as unknown as EventBus,
       ).execute(new ResetPasswordWithTokenCommand("t", "new-password", true)),
   };
 }
@@ -57,6 +63,7 @@ describe("ResetPasswordWithTokenHandler", () => {
     expect(h.execute).toHaveBeenCalledWith(
       new ResetPasswordCommand(7n, "new-password", true),
     );
+    expect(h.publish).toHaveBeenCalledWith(new PasswordResetEvent(7n));
   });
 
   it("refuses a link from before a password change", async () => {
@@ -69,6 +76,7 @@ describe("ResetPasswordWithTokenHandler", () => {
     });
     await expect(h.run()).rejects.toThrow(InvalidResetTokenError);
     expect(h.execute).not.toHaveBeenCalled();
+    expect(h.publish).not.toHaveBeenCalled();
   });
 
   it("refuses a bad token and an account that can no longer reset", async () => {

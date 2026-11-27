@@ -1,6 +1,6 @@
+import type { BlockChoices } from "@/components/blocks/block-editor";
 import { api } from "@/lib/api";
 import type { Category, PostTag } from "@/lib/types";
-import type { BlockChoices } from "./block-editor";
 
 // Product categories and post tags, for productGrid and postList blocks
 export async function loadChoices(): Promise<BlockChoices> {

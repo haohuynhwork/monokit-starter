@@ -2,15 +2,15 @@ import { Controller, Get, Query } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import { Public } from "../../common/http/guards/auth.decorators.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { RequestLocale } from "../../common/http/request/request-locale.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodPaginatedResponse,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { RequestLocale } from "../../common/http/request/request-locale.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { GetPublicPostQuery } from "../application/queries/get-public-post.query.js";
 import type { PostTagView } from "../application/queries/list-post-tags.query.js";
 import { ListPostTagsQuery } from "../application/queries/list-post-tags.query.js";

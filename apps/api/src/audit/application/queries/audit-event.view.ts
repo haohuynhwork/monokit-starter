@@ -5,14 +5,20 @@ export interface AuditEventView {
   entityType: string | null;
   entityId: string | null;
   data: Record<string, unknown>;
-  // Null for the system and anonymous attempts; a deleted user keeps their
-  // id with the name "Deleted user"
-  actor: {
-    id: string;
-    name: string;
-  } | null;
+  // Null for the system and anonymous attempts
+  actor: AuditActorView | null;
   ip: string | null;
   userAgent: string | null;
+}
+
+// A soft-deleted user keeps their name and email; a hard-deleted one keeps
+// only the id, named "Deleted user"
+export interface AuditActorView {
+  id: string;
+  name: string;
+  // Null unless the caller may see emails (user:manage), or the user is gone
+  email: string | null;
+  deleted: boolean;
 }
 
 export interface AuditEventPage {

@@ -47,6 +47,14 @@ export const LIBRARY_POLICY: FilePolicy = {
   maxBytes: 20 * 1024 * 1024,
 };
 
+// Named, so other contexts pick a policy without importing this file
+export type FilePolicyName = "avatar" | "library";
+
+export const FILE_POLICIES: Record<FilePolicyName, FilePolicy> = {
+  avatar: AVATAR_POLICY,
+  library: LIBRARY_POLICY,
+};
+
 // Checks the bytes, not the client's claimed type: a .png that is really HTML
 // must not be stored and served as an image
 export function checkFile(content: Buffer, policy: FilePolicy): FileMimeType {

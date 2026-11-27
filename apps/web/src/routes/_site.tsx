@@ -3,15 +3,25 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { CartLink } from "@/components/cart-link";
 import { HeaderUserMenu } from "@/components/site-header-menu";
 import { WishlistLink } from "@/components/wishlist-link";
-import { getMenu } from "@/lib/site/public-api";
+import { getMenu, getSiteChrome } from "@/lib/site/public-api";
 import type { MenuItem } from "@/lib/types";
 import { withBase } from "@/lib/url";
+import { AnnouncementBar, SiteFooter } from "./_site/-lib/site-chrome";
 
 // The public site's chrome: header with the pages menu, footer. A page's
 // layout hides or restyles them through the data-site-* attributes
 // (_site/-lib/page-frame.tsx).
 export const Route = createFileRoute("/_site")({
-  loader: () => getMenu(),
+  loader: async () => {
+    const [menu, chrome] = await Promise.all([
+      getMenu(),
+      getSiteChrome(),
+    ]);
+    return {
+      menu,
+      chrome,
+    };
+  },
   head: () => ({
     links: [
       {
@@ -24,14 +34,18 @@ export const Route = createFileRoute("/_site")({
 });
 
 function SiteLayout() {
-  const menu = Route.useLoaderData();
+  const { menu, chrome } = Route.useLoaderData();
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      data-site-theme
+      className="flex min-h-screen flex-col bg-canvas text-foreground"
+    >
+      <AnnouncementBar blocks={chrome.headerBlocks} />
       <header
         data-site-header
         className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
       >
-        <nav className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
+        <nav className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4">
           <Link to="/" className="mr-2 shrink-0 font-semibold tracking-tight">
             Monokit
           </Link>
@@ -68,31 +82,7 @@ function SiteLayout() {
       <div className="flex flex-1 flex-col">
         <Outlet />
       </div>
-      <footer data-site-footer className="mt-16 border-t bg-muted/30">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-6 text-sm text-muted-foreground">
-          <nav
-            data-site-footer-links
-            className="flex flex-wrap gap-x-4 gap-y-1"
-          >
-            {menu.map((item) => (
-              <Link
-                key={item.path}
-                to="/$"
-                params={{
-                  _splat: item.path,
-                }}
-                className="hover:text-foreground"
-              >
-                {item.title}
-              </Link>
-            ))}
-            <a href={withBase("/admin")} className="hover:text-foreground">
-              Admin
-            </a>
-          </nav>
-          <span className="ml-auto">© Monokit</span>
-        </div>
-      </footer>
+      <SiteFooter blocks={chrome.footerBlocks} menu={menu} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { Command } from "@nestjs/cqrs";
 import type { Device } from "../../domain/session.js";
-import type { TokenPair } from "../../domain/tokens.js";
+import type { TokenPair } from "../ports/token-service.js";
 
 export class LoginCommand extends Command<TokenPair> {
   constructor(

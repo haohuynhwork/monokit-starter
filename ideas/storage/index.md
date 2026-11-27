@@ -228,7 +228,7 @@ CREATE INDEX ON asset_usages (asset_id);
 
 In the code the tables are the models `Asset`, `AssetClosure`,
 `AssetUsage` (camelCase columns, per AGENTS.md; contract
-`packages/db/src/prisma/contracts/asset.prisma`). Unnamed indexes get
+`packages/database/src/prisma/contracts/asset.prisma`). Unnamed indexes get
 Prisma's generated names.
 
 Indexes:

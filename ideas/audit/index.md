@@ -5,7 +5,7 @@ An append-only log of who did what, and when: "who deleted this post?",
 business actions, not HTTP requests or row diffs.
 
 **First slice built**: the `AuditEvent` table
-(`packages/db/src/prisma/contracts/audit.prisma`), the `apps/api/src/audit/`
+(`packages/database/src/prisma/contracts/audit.prisma`), the `apps/api/src/audit/`
 context, `GET /audit-events`, the daily retention job and the panel's
 Activity page. The actions marked "yes" in "What gets logged" are recorded;
 the rest follow the same pattern (see "Adding an action").
@@ -80,19 +80,30 @@ Start with actions someone will actually ask about:
 | ---------------------------- | ------ | ------------------------------------ | ----- | ---------- |
 | `auth.login`                 | user   | `{ provider }`                       | yes   | event      |
 | `auth.login_failed`          | none   | `{ reason }` (no email, see Privacy) | yes   | event      |
-| `auth.password_reset`        | user   | `{}`                                 |       |            |
-| `auth.password_changed`      | user   | `{}`                                 |       |            |
-| `users.created`              | user   | `{ role }`                           |       |            |
+| `auth.password_reset`        | user   | `{}`                                 | yes   | event      |
+| `auth.password_changed`      | user   | `{}`                                 | yes   | event      |
+| `auth.session_revoked`       | user   | `{ sessionId }`                      | yes   | event      |
+| `auth.sessions_revoked`      | user   | `{ reason }` (`logout_all`, `password_reset`) | yes | event |
+| `users.created`              | user   | `{ role }`                           | yes   | event      |
 | `users.role_changed`         | user   | `{ from, to }`                       | yes   | guaranteed |
-| `users.disabled` / `enabled` | user   | `{}`                                 |       |            |
+| `users.disabled` / `enabled` | user   | `{}`                                 | yes   | event      |
 | `users.deleted`              | user   | `{}`                                 | yes   | guaranteed |
 | `posts.published`            | post   | `{ title, path }`                    | yes   | event      |
-| `posts.unpublished`          | post   | `{}`                                 |       |            |
-| `posts.deleted`              | post   | `{ title }`                          |       |            |
-| `storage.asset_deleted`      | asset  | `{ filename }`                       |       |            |
+| `posts.unpublished`          | post   | `{}`                                 | yes   | event      |
+| `posts.deleted`              | post   | `{ title }`                          | yes   | event      |
+| `posts.moved`                | post   | `{ from, to }` (parent ids, null: root) | yes | event    |
+| `pages.published`            | page   | `{ title, at? }` (`at` when scheduled) | yes  | event      |
+| `pages.unpublished`          | page   | `{ title }`                          | yes   | event      |
+| `pages.deleted`              | page   | `{ title }`                          | yes   | event      |
+| `storage.asset_deleted`      | asset  | `{ filename }`                       | yes   | event      |
+| `storage.visibility_changed` | asset  | `{ filename, from, to }`             | yes   | event      |
 | `orders.placed`              | order  | `{ total, currency }`                | yes   | event      |
-| `orders.status_changed`      | order  | `{ from, to }`                       |       |            |
+| `orders.status_changed`      | order  | `{ from, to }`                       | yes   | event      |
+| `orders.payment_changed`     | order  | `{ from, to }`                       | yes   | event      |
+| `orders.cancelled`           | order  | `{ by: 'customer' }`                 | yes   | event      |
+| `products.deleted`           | product | `{ name }`                          | yes   | event      |
 | `configs.updated`            | config | `{ key }`                            | yes   | event      |
+| `configs.reset`              | config | `{ key }`                            | yes   | event      |
 
 `auth.login_failed` has no target for now: `VerifyCredentialsQuery` doesn't
 say whether the email exists, so every failure is
@@ -153,7 +164,7 @@ outbox table is the next step if that list grows.
 
 Event delivery: add an event in the context's `domain/events/` (with
 `actorId` and optional `meta`), publish it after the commit, then add
-`audit/application/events/<event>.handler.ts` mapping it to an
+`audit/application/events/<source context>/<event>.handler.ts` (tested in that folder's `<context>.auditors.spec.ts`) mapping it to an
 `AuditEntry` and register it in `audit.module.ts`. Actions are
 `<context>.<verb>` in lower snake case; `toAuditRow` rejects other shapes.
 
@@ -189,11 +200,8 @@ Event delivery: add an event in the context's `domain/events/` (with
 
 ## Not built yet
 
-- The other actions in "What gets logged".
 - History tabs on post and user pages.
 - GDPR erasure of a user's audit rows (actor, ip, user agent to NULL).
-- GraphQL mutations pass no request meta yet (actor id only), except the
-  users role/delete mutations.
 - Outbox for guaranteed delivery.
 - Export (CSV) for the admin page.
 - Alerts on patterns (many failed logins per IP); the rate limiter covers

@@ -1,9 +1,9 @@
 import { Inject } from "@nestjs/common";
 import { type IQueryHandler, QueryBus, QueryHandler } from "@nestjs/cqrs";
-import type { AuthUser } from "../../../common/http/guards/auth.decorators.js";
+import type { AuthUser } from "../../../common/domain/auth-user.js";
 import { GetRolePermissionsQuery } from "../../../users/application/queries/get-role-permissions.query.js";
 import { GetUserQuery } from "../../../users/application/queries/get-user.query.js";
-import { TOKEN_SERVICE, type TokenService } from "../../domain/tokens.js";
+import { TOKEN_SERVICE, type TokenService } from "../ports/token-service.js";
 import { VerifyWsTicketQuery } from "./verify-ws-ticket.query.js";
 
 @QueryHandler(VerifyWsTicketQuery)

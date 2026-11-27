@@ -117,3 +117,9 @@ export function toSummary(row: SummaryRow): PageSummary {
     updatedAt: row.updatedAt,
   };
 }
+
+// The site header and footer (default layout)
+export interface SiteChromeView {
+  headerBlocks: Block[];
+  footerBlocks: Block[];
+}

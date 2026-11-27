@@ -9,22 +9,24 @@ import {
   Req,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import { ApiNoContentResponse, ApiOperation, ApiTags } from "@nestjs/swagger";
-import type { Request } from "express";
 import { Public } from "../../common/http/guards/auth.decorators.js";
+import { RateLimit } from "../../common/http/guards/rate-limit.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { RateLimit } from "../../common/http/guards/rate-limit.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { GetMenuQuery } from "../application/queries/get-menu.query.js";
 import { GetPublicPageQuery } from "../application/queries/get-public-page.query.js";
+import { GetSiteChromeQuery } from "../application/queries/get-site-chrome.query.js";
 import type {
   MenuItem,
   PublicPageView,
+  SiteChromeView,
 } from "../application/queries/page.view.js";
 import { PageNotFoundError } from "../domain/page.errors.js";
 import {
@@ -34,6 +36,7 @@ import {
   type PublicPageDto,
   publicPageSchema,
   publicPageViewSchema,
+  siteChromeSchema,
 } from "./pages.dto.js";
 import { contactCommand } from "./pages.mapping.js";
 
@@ -73,6 +76,15 @@ export class PublicPagesController {
     return this.queries.execute(new GetMenuQuery());
   }
 
+  @Get("pages/chrome")
+  @ApiOperation({
+    summary: "The site header and footer blocks (from the default layout)",
+  })
+  @ApiZodResponse(siteChromeSchema)
+  chrome(): Promise<SiteChromeView> {
+    return this.queries.execute(new GetSiteChromeQuery());
+  }
+
   @Post("contact")
   @RateLimit({
     limit: 5,
@@ -94,7 +106,7 @@ export class PublicPagesController {
     const command = contactCommand(
       body,
       req.ip ?? null,
-      req.get("user-agent") ?? null,
+      req.headers["user-agent"] ?? null,
     );
     if (command) {
       await this.commands.execute(command);

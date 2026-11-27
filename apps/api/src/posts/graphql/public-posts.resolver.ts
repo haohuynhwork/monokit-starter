@@ -2,8 +2,8 @@ import { QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Int, Query, Resolver } from "@nestjs/graphql";
 import { page } from "../../common/graphql/paginated.js";
 import { Public } from "../../common/http/guards/auth.decorators.js";
-import { RequestLocale } from "../../common/http/request/request-locale.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { RequestLocale } from "../../common/http/request/request-locale.js";
 import { GetPublicPostQuery } from "../application/queries/get-public-post.query.js";
 import { ListPostTagsQuery } from "../application/queries/list-post-tags.query.js";
 import {

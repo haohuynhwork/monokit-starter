@@ -18,6 +18,8 @@ export class GetAuditEventsQuery extends Query<AuditEventPage> {
     readonly limit: number,
     // Only older than this
     readonly cursor: AuditCursor | null,
+    // Actor emails, for callers allowed to see them (user:manage)
+    readonly includeEmail = false,
   ) {
     super();
   }

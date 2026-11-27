@@ -11,7 +11,7 @@ import { InvalidCredentialsError } from "../../domain/auth.errors.js";
 import { LoginFailedEvent } from "../../domain/events/login-failed.event.js";
 import { LoginSucceededEvent } from "../../domain/events/login-succeeded.event.js";
 import type { Device } from "../../domain/session.js";
-import type { TokenPair } from "../../domain/tokens.js";
+import type { TokenPair } from "../ports/token-service.js";
 import { LoginCommand } from "./login.command.js";
 import { StartSessionCommand } from "./start-session.command.js";
 

@@ -19,6 +19,8 @@ import {
 } from "@nestjs/swagger";
 import { RequirePermission } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -26,8 +28,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { ChangeContactMessageStatusCommand } from "../application/commands/change-contact-message-status.command.js";
 import { CreateContactMessageCommand } from "../application/commands/create-contact-message.command.js";
 import { DeleteContactMessageCommand } from "../application/commands/delete-contact-message.command.js";

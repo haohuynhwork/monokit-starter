@@ -25,7 +25,11 @@ export function WishlistButton({
       aria-label={label ? undefined : text}
       aria-pressed={saved}
       title={text}
-      className={cn(!label && "rounded-full shadow-sm", className)}
+      className={cn(
+        !label &&
+          "rounded-full bg-card/90 text-foreground shadow-sm hover:bg-card",
+        className,
+      )}
       onClick={async (e) => {
         e.preventDefault();
         const res = await setWishlisted(productId, !saved);

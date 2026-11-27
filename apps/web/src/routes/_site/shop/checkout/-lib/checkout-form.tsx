@@ -40,7 +40,7 @@ const ADDRESS_FIELDS = [
 ];
 
 // Each part sits in a card like the order summary
-const cardClass = "rounded-lg border p-4";
+const cardClass = "rounded-lg border bg-card p-4";
 
 // A picked choice gets a soft tint, not a dark border
 const choiceClass =
@@ -145,11 +145,11 @@ export function CheckoutForm({
           errors={state.fieldErrors}
         />
       </fieldset>
-      <fieldset className={cn(cardClass, "flex flex-col gap-3")}>
+      <fieldset className={cn(cardClass, "flex flex-col gap-4")}>
         <legend className="float-left mb-2 w-full font-semibold">
           Billing
         </legend>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex cursor-pointer items-center gap-3 text-sm">
           <input
             type="checkbox"
             checked={!separate}
@@ -333,7 +333,7 @@ function AddressChoice({
       <div
         className={cn(
           "rounded-lg border text-sm",
-          picked === "new" && "border-primary/40 bg-muted/50",
+          picked === "new" && "border-primary/40",
         )}
       >
         <div className="flex items-center">

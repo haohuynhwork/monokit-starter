@@ -17,6 +17,7 @@ export class ListPermissionsHandler
     const roles = await this.queries.execute(new ListRolesQuery());
     return {
       roles: roles.map((r) => r.key),
+      systemRoles: roles.filter((r) => r.system).map((r) => r.key),
       permissions: PERMISSIONS.map(({ key, group, label }) => ({
         key,
         group,

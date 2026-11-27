@@ -29,6 +29,8 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -36,8 +38,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreatePostCommand } from "../application/commands/create-post.command.js";
 import { DeletePostCommand } from "../application/commands/delete-post.command.js";
 import { DeletePostTranslationCommand } from "../application/commands/delete-post-translation.command.js";
@@ -180,12 +180,18 @@ export class PostsController {
   @ApiZodBody(movePostSchema)
   @ApiZodResponse(postViewSchema)
   async move(
+    @CurrentActor() requestActor: RequestActor,
     @CurrentUser() user: AuthUser,
     @Param("id", IdPipe) id: bigint,
     @Body(new ZodValidationPipe(movePostSchema)) body: MovePostDto,
   ): Promise<PostView> {
     await this.commands.execute(
-      new MovePostCommand(id, toId(body.parentId), toActor(user)),
+      new MovePostCommand(
+        id,
+        toId(body.parentId),
+        toActor(user),
+        metaOf(requestActor),
+      ),
     );
     return this.get(id);
   }
@@ -222,9 +228,12 @@ export class PostsController {
   @ApiZodResponse(postViewSchema)
   async unpublish(
     @CurrentUser() user: AuthUser,
+    @CurrentActor() requestActor: RequestActor,
     @Param("id", IdPipe) id: bigint,
   ): Promise<PostView> {
-    await this.commands.execute(new UnpublishPostCommand(id, toActor(user)));
+    await this.commands.execute(
+      new UnpublishPostCommand(id, toActor(user), metaOf(requestActor)),
+    );
     return this.get(id);
   }
 
@@ -309,9 +318,12 @@ export class PostsController {
   @ApiNoContentResponse()
   async remove(
     @CurrentUser() user: AuthUser,
+    @CurrentActor() requestActor: RequestActor,
     @Param("id", IdPipe) id: bigint,
   ): Promise<void> {
-    await this.commands.execute(new DeletePostCommand(id, toActor(user)));
+    await this.commands.execute(
+      new DeletePostCommand(id, toActor(user), metaOf(requestActor)),
+    );
   }
 
   private async get(id: bigint): Promise<PostView> {

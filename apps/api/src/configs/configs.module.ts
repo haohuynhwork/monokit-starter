@@ -4,6 +4,7 @@ import { ReencryptConfigsCommand } from "./application/commands/reencrypt-config
 import { ReencryptConfigsHandler } from "./application/commands/reencrypt-configs.handler.js";
 import { ResetConfigHandler } from "./application/commands/reset-config.handler.js";
 import { SetConfigHandler } from "./application/commands/set-config.handler.js";
+import { CONFIG_READER } from "./application/ports/config-reader.js";
 import {
   GetConfigHandler,
   GetPublicConfigsHandler,
@@ -14,6 +15,7 @@ import { CONFIG_CIPHER } from "./domain/config-cipher.js";
 import { ConfigsResolver } from "./graphql/configs.resolver.js";
 import { ConfigsController } from "./http/configs.controller.js";
 import { AesConfigCipher } from "./infrastructure/aes-config-cipher.js";
+import { PrismaConfigReader } from "./infrastructure/prisma-config.reader.js";
 import { PrismaConfigRepository } from "./infrastructure/prisma-config.repository.js";
 
 @Module({
@@ -28,6 +30,10 @@ import { PrismaConfigRepository } from "./infrastructure/prisma-config.repositor
     {
       provide: CONFIG_REPOSITORY,
       useClass: PrismaConfigRepository,
+    },
+    {
+      provide: CONFIG_READER,
+      useClass: PrismaConfigReader,
     },
     SetConfigHandler,
     ResetConfigHandler,

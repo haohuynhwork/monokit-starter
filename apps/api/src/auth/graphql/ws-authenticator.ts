@@ -2,8 +2,11 @@ import { Inject, Injectable } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
 import type { AuthUser } from "../../common/http/guards/auth.decorators.js";
 import { GetRolePermissionsQuery } from "../../users/application/queries/get-role-permissions.query.js";
+import {
+  TOKEN_SERVICE,
+  type TokenService,
+} from "../application/ports/token-service.js";
 import { VerifyWsTicketQuery } from "../application/queries/verify-ws-ticket.query.js";
-import { TOKEN_SERVICE, type TokenService } from "../domain/tokens.js";
 
 // Who opens a GraphQL WebSocket, from its connection_init payload:
 // { ticket } (browsers: from the wsTicket mutation, valid a minute) or

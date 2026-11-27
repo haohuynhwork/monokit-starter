@@ -1,5 +1,6 @@
 import { Inject } from "@nestjs/common";
-import { CommandHandler, type ICommandHandler } from "@nestjs/cqrs";
+import { CommandHandler, EventBus, type ICommandHandler } from "@nestjs/cqrs";
+import { SessionsRevokedEvent } from "../../domain/events/sessions-revoked.event.js";
 import {
   SESSION_REPOSITORY,
   type SessionRepository,
@@ -12,9 +13,16 @@ export class RevokeAllSessionsHandler
 {
   constructor(
     @Inject(SESSION_REPOSITORY) private readonly sessions: SessionRepository,
+    private readonly events: EventBus,
   ) {}
 
-  async execute({ userId }: RevokeAllSessionsCommand): Promise<void> {
+  async execute({
+    userId,
+    reason,
+    meta,
+  }: RevokeAllSessionsCommand): Promise<void> {
     await this.sessions.revokeAllForUser(userId, new Date());
+    // After the commit
+    this.events.publish(new SessionsRevokedEvent(userId, reason, meta));
   }
 }

@@ -20,8 +20,11 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
-import { ApiFailResponse, ApiZodBody } from "../../common/http/setup/openapi.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import {
+  ApiFailResponse,
+  ApiZodBody,
+} from "../../common/http/setup/openapi.js";
 import { DeleteRatingCommand } from "../application/commands/delete-rating.command.js";
 import { RateProductCommand } from "../application/commands/rate-product.command.js";
 import { type RateDto, rateSchema } from "./shop.dto.js";

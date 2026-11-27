@@ -22,12 +22,12 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreateLocaleCommand } from "../application/commands/create-locale.command.js";
 import { DeleteLocaleCommand } from "../application/commands/delete-locale.command.js";
 import { UpdateLocaleCommand } from "../application/commands/update-locale.command.js";

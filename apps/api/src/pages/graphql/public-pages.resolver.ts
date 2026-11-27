@@ -1,6 +1,6 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, Context, Mutation, Query, Resolver } from "@nestjs/graphql";
-import type { Request } from "express";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import { Public } from "../../common/http/guards/auth.decorators.js";
 import { RateLimit } from "../../common/http/guards/rate-limit.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
@@ -86,7 +86,7 @@ export class PublicPagesResolver {
     const command = contactCommand(
       input,
       req.ip ?? null,
-      req.get("user-agent") ?? null,
+      req.headers["user-agent"] ?? null,
     );
     if (command) {
       await this.commands.execute(command);

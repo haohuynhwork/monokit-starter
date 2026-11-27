@@ -1,7 +1,7 @@
 import { Controller, Get, Param, Res } from "@nestjs/common";
 import { QueryBus } from "@nestjs/cqrs";
+import type { NodeResponse as Response } from "@nestjs/platform-node";
 import { ApiExcludeController } from "@nestjs/swagger";
-import type { Response } from "express";
 import { Public } from "../../common/http/guards/auth.decorators.js";
 import { GetPublicFileQuery } from "../application/queries/get-public-file.query.js";
 import { GetPublicLinkUrlQuery } from "../application/queries/get-public-link-url.query.js";

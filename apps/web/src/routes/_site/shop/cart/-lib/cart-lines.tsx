@@ -27,7 +27,7 @@ export function CartLines({
   onSelect: (variantId: string, on: boolean) => void;
 }) {
   return (
-    <ul className="flex flex-col divide-y rounded-lg border">
+    <ul className="flex flex-col divide-y rounded-lg border bg-card">
       {items.map((item) => (
         <Line
           key={item.variantId}

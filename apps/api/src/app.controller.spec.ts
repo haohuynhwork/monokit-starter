@@ -1,5 +1,5 @@
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import { Test, TestingModule } from "@nestjs/testing";
-import type { Request } from "express";
 import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { API_PREFIX } from "./common/http/setup/api-prefix.js";
@@ -23,8 +23,12 @@ describe("AppController", () => {
   describe("root", () => {
     const req = {
       protocol: "https",
-      host: "cms.example.com",
-    } as Request;
+      ips: [],
+      headers: {
+        host: "cms.example.com",
+      },
+      get: () => undefined,
+    } as unknown as Request;
     const saved = process.env.PUBLIC_API_URL;
     afterEach(() => {
       process.env.PUBLIC_API_URL = saved;

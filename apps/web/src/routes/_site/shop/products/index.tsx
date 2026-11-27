@@ -139,7 +139,7 @@ function ProductsPage() {
             No products found.
           </p>
         ) : (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
             {products.data.map((p) => (
               <li key={p.id} className="flex">
                 <ProductCard product={p} currency={currency} />

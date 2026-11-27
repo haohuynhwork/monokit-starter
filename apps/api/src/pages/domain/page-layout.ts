@@ -11,6 +11,7 @@ import {
   checkBlocks,
 } from "./block-types.js";
 import {
+  InvalidPageError,
   InvalidPageLayoutError,
   LayoutInUseError,
   LayoutIsDefaultError,
@@ -104,6 +105,9 @@ export const LAYOUT_VERSION = 1;
 // A stored layout row's settings: missing fields mean the code default
 export type LayoutSettings = Partial<LayoutFields> & {
   version: number;
+  // The site header and footer, read from the default layout only
+  headerBlocks?: Block[];
+  footerBlocks?: Block[];
 };
 
 function checkSimple(
@@ -158,6 +162,8 @@ export function checkLayoutSettings(raw: unknown): LayoutSettings {
   const known = [
     "version",
     "sidebar",
+    "headerBlocks",
+    "footerBlocks",
     ...Object.keys(FIELD_CHECKS),
   ];
   const unknown = Object.keys(raw).filter((k) => !known.includes(k));
@@ -172,6 +178,26 @@ export function checkLayoutSettings(raw: unknown): LayoutSettings {
       (m) => new InvalidPageLayoutError(m),
     ),
   };
+  for (const [field, place] of [
+    [
+      "headerBlocks",
+      "header",
+    ],
+    [
+      "footerBlocks",
+      "footer",
+    ],
+  ] as const) {
+    if (raw[field] !== undefined && raw[field] !== null) {
+      try {
+        out[field] = checkBlocks(raw[field], place);
+      } catch (error) {
+        throw error instanceof InvalidPageError
+          ? new InvalidPageLayoutError(`${field}: ${error.message}`)
+          : error;
+      }
+    }
+  }
   const sidebar = checkSidebar(raw.sidebar);
   if (sidebar) {
     if ((out.template ?? LAYOUT_DEFAULTS.template) !== "sidebar") {
@@ -210,7 +236,12 @@ export function resolveLayout(
   layout: LayoutSettings | null,
   overrides: PageLayoutOverrides,
 ): LayoutFields {
-  const { version: _, ...stored } = layout ?? {
+  const {
+    version: _,
+    headerBlocks: _h,
+    footerBlocks: _f,
+    ...stored
+  } = layout ?? {
     version: LAYOUT_VERSION,
   };
   const out = {
@@ -273,29 +304,42 @@ export class PageLayout {
     }
   }
 
-  // Sanitized sidebar rich text, set by the handler
-  replaceSidebarBlocks(blocks: Block[]): void {
-    if (this.props.settings.sidebar) {
-      this.props.settings = {
-        ...this.props.settings,
+  // Every block list (sidebar, header, footer) passed through `clean`
+  // (rich text sanitizing, done by the handler)
+  cleanBlocks(clean: (blocks: Block[]) => Block[]): void {
+    const s = this.props.settings;
+    this.props.settings = {
+      ...s,
+      ...(s.sidebar && {
         sidebar: {
-          ...this.props.settings.sidebar,
-          blocks,
+          ...s.sidebar,
+          blocks: clean(s.sidebar.blocks),
         },
-      };
-    }
+      }),
+      ...(s.headerBlocks && {
+        headerBlocks: clean(s.headerBlocks),
+      }),
+      ...(s.footerBlocks && {
+        footerBlocks: clean(s.footerBlocks),
+      }),
+    };
   }
 
-  sidebarBlocks(): Block[] {
-    return this.props.settings.sidebar?.blocks ?? [];
+  private allBlocks(): Block[] {
+    const s = this.props.settings;
+    return [
+      ...(s.sidebar?.blocks ?? []),
+      ...(s.headerBlocks ?? []),
+      ...(s.footerBlocks ?? []),
+    ];
   }
 
   fileKeys(): string[] {
-    return blockFileKeys(this.sidebarBlocks());
+    return blockFileKeys(this.allBlocks());
   }
 
   assetKeys(): string[] {
-    return blockAssetKeys(this.sidebarBlocks());
+    return blockAssetKeys(this.allBlocks());
   }
 
   // The repository unsets the old default in the same transaction

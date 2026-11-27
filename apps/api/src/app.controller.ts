@@ -1,5 +1,5 @@
 import { Controller, Get, Req } from "@nestjs/common";
-import type { Request } from "express";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import { type ApiIndex, AppService } from "./app.service.js";
 import { Public } from "./common/http/guards/auth.decorators.js";
 
@@ -15,7 +15,16 @@ export class AppController {
     // honour X-Forwarded-* from trusted proxies)
     const origin =
       process.env.PUBLIC_API_URL?.replace(/\/+$/, "") ||
-      `${req.protocol}://${req.host}`;
+      `${req.protocol}://${hostOf(req)}`;
     return this.appService.index(origin);
   }
+}
+
+// Host with port, as Express' req.host: X-Forwarded-Host when a trusted
+// proxy forwarded the request (req.ips is then filled), else Host
+function hostOf(req: Request): string | undefined {
+  const forwarded = req.ips.length ? req.get("x-forwarded-host") : undefined;
+  const host =
+    (Array.isArray(forwarded) ? forwarded[0] : forwarded) ?? req.headers.host;
+  return host?.split(",")[0]?.trim();
 }

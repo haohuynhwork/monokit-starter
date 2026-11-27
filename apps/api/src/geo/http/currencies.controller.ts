@@ -22,12 +22,12 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreateCurrencyCommand } from "../application/commands/create-currency.command.js";
 import { DeleteCurrencyCommand } from "../application/commands/delete-currency.command.js";
 import { UpdateCurrencyCommand } from "../application/commands/update-currency.command.js";

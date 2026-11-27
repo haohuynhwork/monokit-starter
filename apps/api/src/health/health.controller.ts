@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { Controller, Get, Logger, Res } from "@nestjs/common";
+import type { NodeResponse as Response } from "@nestjs/platform-node";
 import { ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { ApiError, ApiSuccess } from "@packages/contracts";
-import type { Response } from "express";
 import { Public } from "../common/http/guards/auth.decorators.js";
 import { type CheckResult, HealthChecks } from "./health.checks.js";
 

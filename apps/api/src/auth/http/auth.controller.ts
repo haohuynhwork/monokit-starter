@@ -12,26 +12,31 @@ import {
   Res,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
+import type {
+  NodeRequest as Request,
+  NodeResponse as Response,
+} from "@nestjs/platform-node";
 import {
   ApiBearerAuth,
   ApiNoContentResponse,
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
-import type { Request, Response } from "express";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   Public,
 } from "../../common/http/guards/auth.decorators.js";
+import { RateLimit } from "../../common/http/guards/rate-limit.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { RateLimit } from "../../common/http/guards/rate-limit.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { LoginCommand } from "../application/commands/login.command.js";
 import { RefreshSessionCommand } from "../application/commands/refresh-session.command.js";
 import { RegisterCommand } from "../application/commands/register.command.js";
@@ -41,15 +46,15 @@ import { RevokeAllSessionsCommand } from "../application/commands/revoke-all-ses
 import { RevokeSessionCommand } from "../application/commands/revoke-session.command.js";
 import { StartSessionCommand } from "../application/commands/start-session.command.js";
 import {
+  TOKEN_SERVICE,
+  type TokenPair,
+  type TokenService,
+} from "../application/ports/token-service.js";
+import {
   ListSessionsQuery,
   type SessionView,
 } from "../application/queries/list-sessions.query.js";
 import { InvalidTokenError } from "../domain/auth.errors.js";
-import {
-  TOKEN_SERVICE,
-  type TokenPair,
-  type TokenService,
-} from "../domain/tokens.js";
 import {
   type ForgotPasswordDto,
   forgotPasswordSchema,
@@ -243,10 +248,16 @@ export class AuthController {
   @ApiFailResponse(400, "Invalid or expired link, or a weak password")
   @ApiFailResponse(429, "Too many attempts")
   async resetPassword(
+    @CurrentActor() actor: Actor,
     @Body(new ZodValidationPipe(resetPasswordSchema)) body: ResetPasswordDto,
   ): Promise<void> {
     await this.commands.execute(
-      new ResetPasswordWithTokenCommand(body.token, body.password, body.notify),
+      new ResetPasswordWithTokenCommand(
+        body.token,
+        body.password,
+        body.notify,
+        metaOf(actor),
+      ),
     );
   }
 
@@ -261,6 +272,7 @@ export class AuthController {
   @ApiNoContentResponse()
   @ApiFailResponse(401, "Missing or invalid token")
   async logout(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Res({
       passthrough: true,
@@ -268,7 +280,7 @@ export class AuthController {
     res: Response,
   ): Promise<void> {
     await this.commands.execute(
-      new RevokeSessionCommand(user.id, user.sessionId),
+      new RevokeSessionCommand(user.id, user.sessionId, metaOf(requestActor)),
     );
     clearAuthCookies(res);
   }
@@ -282,13 +294,16 @@ export class AuthController {
   @ApiNoContentResponse()
   @ApiFailResponse(401, "Missing or invalid token")
   async logoutAll(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Res({
       passthrough: true,
     })
     res: Response,
   ): Promise<void> {
-    await this.commands.execute(new RevokeAllSessionsCommand(user.id));
+    await this.commands.execute(
+      new RevokeAllSessionsCommand(user.id, "logout_all", metaOf(requestActor)),
+    );
     clearAuthCookies(res);
   }
 
@@ -311,9 +326,12 @@ export class AuthController {
   @ApiNoContentResponse()
   @ApiFailResponse(404, "No such session of mine")
   async revokeSession(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Param("id", IdPipe) id: bigint,
   ): Promise<void> {
-    await this.commands.execute(new RevokeSessionCommand(user.id, id));
+    await this.commands.execute(
+      new RevokeSessionCommand(user.id, id, metaOf(requestActor)),
+    );
   }
 }

@@ -36,6 +36,8 @@ export const auditEventViewSchema = z.object({
     .object({
       id: z.string(),
       name: z.string(),
+      email: z.string().nullable(),
+      deleted: z.boolean(),
     })
     .nullable(),
   ip: z.string().nullable(),

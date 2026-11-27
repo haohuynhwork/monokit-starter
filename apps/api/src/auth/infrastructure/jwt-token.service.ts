@@ -2,12 +2,12 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { Injectable } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import type { Role } from "../../common/http/guards/auth.decorators.js";
-import { InvalidTokenError } from "../domain/auth.errors.js";
 import type {
   AccessClaims,
   RefreshToken,
   TokenService,
-} from "../domain/tokens.js";
+} from "../application/ports/token-service.js";
+import { InvalidTokenError } from "../domain/auth.errors.js";
 import { JwtKeyring, type TokenType } from "./jwt-keyring.js";
 
 const ACCESS_TTL = 15 * 60;

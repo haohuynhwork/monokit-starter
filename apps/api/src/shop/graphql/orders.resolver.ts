@@ -1,14 +1,16 @@
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, ID, Int, Mutation, Query, Resolver } from "@nestjs/graphql";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import { page } from "../../common/graphql/paginated.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import { ChangeOrderPaymentCommand } from "../application/commands/change-order-payment.command.js";
 import { ChangeOrderStatusCommand } from "../application/commands/change-order-status.command.js";
 import { GetOrderQuery } from "../application/queries/get-order.query.js";
@@ -119,6 +121,7 @@ export class OrdersResolver {
     description: "Record payment: paid, refunded or unpaid",
   })
   async changeOrderPayment(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Args("id", idArg, IdPipe) id: bigint,
     @Args("paymentStatus", {
@@ -130,7 +133,12 @@ export class OrdersResolver {
       paymentStatus,
     });
     await this.commands.execute(
-      new ChangeOrderPaymentCommand(id, body.paymentStatus, user),
+      new ChangeOrderPaymentCommand(
+        id,
+        body.paymentStatus,
+        user,
+        metaOf(requestActor),
+      ),
     );
     return this.get(id);
   }

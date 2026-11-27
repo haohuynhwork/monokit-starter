@@ -2,11 +2,14 @@ import { Inject } from "@nestjs/common";
 import { type IQueryHandler, QueryHandler } from "@nestjs/cqrs";
 import { type Db, InjectDb } from "@packages/nest";
 import {
+  WEB_URLS,
+  type WebUrls,
+} from "../../../common/application/ports/web-urls.js";
+import {
   ASSET_REF_ATTR,
   inlineAssetKeys,
   isAssetRef,
 } from "../../../common/domain/html.js";
-import { webPath } from "../../../common/infrastructure/web-path.js";
 import { STORAGE, type Storage } from "../../domain/storage.js";
 import { ResolveContentUrlsQuery } from "./resolve-content-urls.query.js";
 
@@ -17,6 +20,7 @@ export class ResolveContentUrlsHandler
   constructor(
     @InjectDb() private readonly db: Db,
     @Inject(STORAGE) private readonly storage: Storage,
+    @Inject(WEB_URLS) private readonly web: WebUrls,
   ) {}
 
   async execute({ htmls }: ResolveContentUrlsQuery): Promise<string[]> {
@@ -54,7 +58,7 @@ export class ResolveContentUrlsHandler
     return htmls.map((html) =>
       html.replace(ASSET_REF_ATTR, (whole, attr: string, ref: string) =>
         isAssetRef(ref)
-          ? `${attr}="${urls.get(ref) ?? webPath(`/${ref}`)}"`
+          ? `${attr}="${urls.get(ref) ?? this.web.webPath(`/${ref}`)}"`
           : whole,
       ),
     );

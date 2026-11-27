@@ -1,8 +1,12 @@
 import { type IQueryHandler, QueryBus, QueryHandler } from "@nestjs/cqrs";
 import { type Db, InjectDb } from "@packages/nest";
 import { and, or } from "@prisma/orm-postgres/orm-client";
-import { GetUserQuery } from "../../../users/application/queries/get-user.query.js";
 import {
+  GetUserSummariesQuery,
+  type UserSummary,
+} from "../../../users/application/queries/get-user-summaries.query.js";
+import {
+  type AuditActorView,
   type AuditEventPage,
   DELETED_USER,
   encodeCursor,
@@ -22,6 +26,7 @@ export class GetAuditEventsHandler
     filter,
     limit,
     cursor,
+    includeEmail,
   }: GetAuditEventsQuery): Promise<AuditEventPage> {
     const rows = await this.db.orm.public.AuditEvent.where((e) =>
       filter.entityType ? e.entityType.eq(filter.entityType) : e.id.isNotNull(),
@@ -70,7 +75,8 @@ export class GetAuditEventsHandler
       .all();
     const page = rows.slice(0, limit);
 
-    // Current names; a user that is gone shows as "Deleted user"
+    // Current names, soft-deleted users included; a hard-deleted user shows
+    // as "Deleted user"
     const actorIds = [
       ...new Set(
         page.flatMap((r) =>
@@ -82,12 +88,8 @@ export class GetAuditEventsHandler
         ),
       ),
     ];
-    const names = new Map<bigint, string>();
-    await Promise.all(
-      actorIds.map(async (id) => {
-        const user = await this.queries.execute(new GetUserQuery(id));
-        names.set(id, user ? user.displayName : DELETED_USER);
-      }),
+    const users = await this.queries.execute(
+      new GetUserSummariesQuery(actorIds),
     );
 
     const last = page.at(-1);
@@ -102,10 +104,7 @@ export class GetAuditEventsHandler
         actor:
           r.actorId === null
             ? null
-            : {
-                id: String(r.actorId),
-                name: names.get(r.actorId) ?? DELETED_USER,
-              },
+            : this.actorOf(r.actorId, users.get(r.actorId), includeEmail),
         ip: r.ip,
         userAgent: r.userAgent,
       })),
@@ -116,6 +115,27 @@ export class GetAuditEventsHandler
               id: last.id,
             })
           : null,
+    };
+  }
+
+  private actorOf(
+    id: bigint,
+    user: UserSummary | undefined,
+    includeEmail: boolean,
+  ): AuditActorView {
+    if (!user) {
+      return {
+        id: String(id),
+        name: DELETED_USER,
+        email: null,
+        deleted: true,
+      };
+    }
+    return {
+      id: String(id),
+      name: user.displayName,
+      email: includeEmail ? user.email : null,
+      deleted: user.deleted,
     };
   }
 }

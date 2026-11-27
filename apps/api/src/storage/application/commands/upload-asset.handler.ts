@@ -12,7 +12,11 @@ import {
   slugCandidates,
   toSlug,
 } from "../../domain/asset-rules.js";
-import { checkFile, FILE_EXTENSIONS } from "../../domain/file-policy.js";
+import {
+  checkFile,
+  FILE_EXTENSIONS,
+  FILE_POLICIES,
+} from "../../domain/file-policy.js";
 import { STORAGE, type Storage } from "../../domain/storage.js";
 import { CheckFolderAccessQuery } from "../queries/check-folder-access.query.js";
 import { UploadAssetCommand } from "./upload-asset.command.js";
@@ -26,7 +30,7 @@ export class UploadAssetHandler implements ICommandHandler<UploadAssetCommand> {
   ) {}
 
   async execute(command: UploadAssetCommand): Promise<bigint> {
-    const mimeType = checkFile(command.content, command.policy);
+    const mimeType = checkFile(command.content, FILE_POLICIES[command.policy]);
     const filename = checkName(cleanFilename(command.filename));
     await this.queries.execute(
       new CheckFolderAccessQuery(command.parentId, command.actor),

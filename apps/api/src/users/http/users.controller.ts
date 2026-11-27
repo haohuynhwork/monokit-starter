@@ -15,7 +15,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
-import { FileInterceptor } from "@nestjs/platform-express";
+import { FileInterceptor } from "@nestjs/platform-node";
 import {
   ApiBearerAuth,
   ApiBody,
@@ -24,7 +24,7 @@ import {
   ApiOperation,
   ApiTags,
 } from "@nestjs/swagger";
-import type { Actor } from "../../common/domain/actor.js";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import {
   type AuthUser,
   CurrentActor,
@@ -32,6 +32,8 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -39,8 +41,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { ChangePasswordCommand } from "../application/commands/change-password.command.js";
 import { ChangeUserRoleCommand } from "../application/commands/change-user-role.command.js";
 import { ChangeUserStatusCommand } from "../application/commands/change-user-status.command.js";
@@ -127,6 +127,7 @@ export class UsersController {
   @ApiNoContentResponse()
   async changePassword(
     @CurrentUser() user: AuthUser,
+    @CurrentActor() actor: Actor,
     @Body(new ZodValidationPipe(changePasswordSchema)) body: ChangePasswordDto,
   ): Promise<void> {
     await this.commands.execute(
@@ -135,6 +136,7 @@ export class UsersController {
         body.currentPassword,
         body.newPassword,
         body.notify,
+        metaOf(actor),
       ),
     );
   }
@@ -234,11 +236,12 @@ export class UsersController {
     status: 201,
   })
   async create(
+    @CurrentActor() actor: Actor,
     @Body(new ZodValidationPipe(createUserSchema)) body: CreateUserDto,
   ): Promise<UserView> {
     const { email, password, role, ...profile } = body;
     const id = await this.commands.execute(
-      new CreateUserCommand(email, password, profile, role),
+      new CreateUserCommand(email, password, profile, role, actor),
     );
     return this.get(id);
   }
@@ -294,10 +297,13 @@ export class UsersController {
   @ApiZodBody(changeStatusSchema)
   @ApiZodResponse(userViewSchema)
   async changeStatus(
+    @CurrentActor() actor: Actor,
     @Param("id", IdPipe) id: bigint,
     @Body(new ZodValidationPipe(changeStatusSchema)) body: ChangeStatusDto,
   ): Promise<UserView> {
-    await this.commands.execute(new ChangeUserStatusCommand(id, body.status));
+    await this.commands.execute(
+      new ChangeUserStatusCommand(id, body.status, actor),
+    );
     return this.get(id);
   }
 

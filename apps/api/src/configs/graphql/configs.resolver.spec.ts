@@ -5,7 +5,7 @@ import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { GraphQLModule } from "@nestjs/graphql";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
-import { TOKEN_SERVICE } from "../../auth/domain/tokens.js";
+import { TOKEN_SERVICE } from "../../auth/application/ports/token-service.js";
 import { AuthGuard } from "../../auth/http/auth.guard.js";
 import { PermissionResolver } from "../../auth/http/permission-resolver.js";
 import { testPermissionResolver } from "../../auth/http/permission-resolver.testing.js";
@@ -133,7 +133,13 @@ describe("ConfigsResolver", () => {
     role = "admin";
     const res = await gql('mutation { resetConfig(key: "site.name") }');
     expect(res.body.data.resetConfig).toBe(true);
-    expect(commands).toHaveBeenCalledWith(new ResetConfigCommand("site.name"));
+    expect(commands).toHaveBeenCalledWith(
+      new ResetConfigCommand("site.name", {
+        userId: 1n,
+        ip: "127.0.0.1",
+        userAgent: undefined,
+      }),
+    );
   });
 
   it("refuses non-admins", async () => {

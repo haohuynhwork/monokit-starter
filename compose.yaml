@@ -9,7 +9,7 @@ x-node: &node
     - .:/repo
     - api_node_modules:/repo/apps/api/node_modules
     - web_node_modules:/repo/apps/web/node_modules
-    - db_node_modules:/repo/packages/db/node_modules
+    - db_node_modules:/repo/packages/database/node_modules
     - nest_node_modules:/repo/packages/nest/node_modules
     - contracts_node_modules:/repo/packages/contracts/node_modules
     - geo_node_modules:/repo/packages/geo/node_modules
@@ -67,7 +67,7 @@ services:
   # migrate:
   #   networks: [backend]
   #   <<: *node
-  #   command: pnpm --filter @packages/db migrate
+  #   command: pnpm --filter @packages/database migrate
   #   environment:
   #     DATABASE_URL: *database-url
   #   depends_on:

@@ -17,6 +17,8 @@ import {
   CurrentUser,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
+import { Paginated } from "../../common/http/responses/paginated.js";
 import {
   ApiFailResponse,
   ApiZodBody,
@@ -24,8 +26,6 @@ import {
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { Paginated } from "../../common/http/responses/paginated.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CancelMyOrderCommand } from "../application/commands/cancel-my-order.command.js";
 import { PlaceOrderCommand } from "../application/commands/place-order.command.js";
 import { GetOrderQuery } from "../application/queries/get-order.query.js";
@@ -131,10 +131,13 @@ export class MyOrdersController {
   @ApiZodResponse(orderViewSchema)
   @ApiFailResponse(409, "No longer pending")
   async cancel(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Param("id", IdPipe) id: bigint,
   ): Promise<OrderView> {
-    await this.commands.execute(new CancelMyOrderCommand(user.id, id));
+    await this.commands.execute(
+      new CancelMyOrderCommand(user.id, id, metaOf(requestActor)),
+    );
     return this.get(user.id, id);
   }
 

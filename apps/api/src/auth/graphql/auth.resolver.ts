@@ -1,14 +1,19 @@
 import { Inject } from "@nestjs/common";
 import { CommandBus, QueryBus } from "@nestjs/cqrs";
 import { Args, Context, ID, Mutation, Query, Resolver } from "@nestjs/graphql";
-import type { Request, Response } from "express";
+import type {
+  NodeRequest as Request,
+  NodeResponse as Response,
+} from "@nestjs/platform-node";
+import { type Actor, metaOf } from "../../common/domain/actor.js";
 import {
   type AuthUser,
+  CurrentActor,
   CurrentUser,
   Public,
 } from "../../common/http/guards/auth.decorators.js";
-import { IdPipe } from "../../common/http/pipes/id.pipe.js";
 import { RateLimit } from "../../common/http/guards/rate-limit.js";
+import { IdPipe } from "../../common/http/pipes/id.pipe.js";
 import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { LoginCommand } from "../application/commands/login.command.js";
 import { RefreshSessionCommand } from "../application/commands/refresh-session.command.js";
@@ -19,15 +24,15 @@ import { RevokeAllSessionsCommand } from "../application/commands/revoke-all-ses
 import { RevokeSessionCommand } from "../application/commands/revoke-session.command.js";
 import { StartSessionCommand } from "../application/commands/start-session.command.js";
 import {
+  TOKEN_SERVICE,
+  type TokenPair,
+  type TokenService,
+} from "../application/ports/token-service.js";
+import {
   ListSessionsQuery,
   type SessionView,
 } from "../application/queries/list-sessions.query.js";
 import { InvalidTokenError } from "../domain/auth.errors.js";
-import {
-  TOKEN_SERVICE,
-  type TokenPair,
-  type TokenService,
-} from "../domain/tokens.js";
 import {
   type ForgotPasswordDto,
   forgotPasswordSchema,
@@ -220,6 +225,7 @@ export class AuthResolver {
     ttl: 15 * 60_000,
   })
   async resetPassword(
+    @CurrentActor() actor: Actor,
     @Args(
       "input",
       {
@@ -234,6 +240,7 @@ export class AuthResolver {
         input.token,
         input.password,
         input.notify,
+        metaOf(actor),
       ),
     );
     return true;
@@ -243,11 +250,12 @@ export class AuthResolver {
     description: "Sign out this device (clears the auth cookies)",
   })
   async logout(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Context("res") res: Response | undefined,
   ): Promise<boolean> {
     await this.commands.execute(
-      new RevokeSessionCommand(user.id, user.sessionId),
+      new RevokeSessionCommand(user.id, user.sessionId, metaOf(requestActor)),
     );
     if (res) {
       clearAuthCookies(res);
@@ -259,10 +267,13 @@ export class AuthResolver {
     description: "Sign out every device (clears the auth cookies)",
   })
   async logoutAll(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Context("res") res: Response | undefined,
   ): Promise<boolean> {
-    await this.commands.execute(new RevokeAllSessionsCommand(user.id));
+    await this.commands.execute(
+      new RevokeAllSessionsCommand(user.id, "logout_all", metaOf(requestActor)),
+    );
     if (res) {
       clearAuthCookies(res);
     }
@@ -285,6 +296,7 @@ export class AuthResolver {
     description: "Sign out one of my devices",
   })
   async revokeSession(
+    @CurrentActor() requestActor: Actor,
     @CurrentUser() user: AuthUser,
     @Args(
       "id",
@@ -295,7 +307,9 @@ export class AuthResolver {
     )
     id: bigint,
   ): Promise<boolean> {
-    await this.commands.execute(new RevokeSessionCommand(user.id, id));
+    await this.commands.execute(
+      new RevokeSessionCommand(user.id, id, metaOf(requestActor)),
+    );
     return true;
   }
 }

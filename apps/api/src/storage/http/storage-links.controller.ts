@@ -14,8 +14,11 @@ import {
   Res,
   UnsupportedMediaTypeException,
 } from "@nestjs/common";
+import type {
+  NodeRequest as Request,
+  NodeResponse as Response,
+} from "@nestjs/platform-node";
 import { ApiExcludeController } from "@nestjs/swagger";
-import type { Request, Response } from "express";
 import { Public } from "../../common/http/guards/auth.decorators.js";
 import {
   InvalidStorageKeyError,

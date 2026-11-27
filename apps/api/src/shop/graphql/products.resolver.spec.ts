@@ -88,7 +88,10 @@ describe("ProductsResolver", () => {
     );
     expect(res.body.data.deleteProduct).toBe(true);
     expect(t.commands).toHaveBeenCalledWith(
-      new DeleteProductCommand(1n, actorFor("editor")),
+      new DeleteProductCommand(1n, actorFor("editor"), {
+        ip: "127.0.0.1",
+        userAgent: undefined,
+      }),
     );
   });
 });

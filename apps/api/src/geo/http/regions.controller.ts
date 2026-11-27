@@ -23,13 +23,13 @@ import {
   RequirePermission,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodQuery,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { CreateRegionCommand } from "../application/commands/create-region.command.js";
 import { DeleteRegionCommand } from "../application/commands/delete-region.command.js";
 import { UpdateRegionCommand } from "../application/commands/update-region.command.js";

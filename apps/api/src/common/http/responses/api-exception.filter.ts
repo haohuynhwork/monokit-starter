@@ -7,10 +7,13 @@ import {
   Logger,
 } from "@nestjs/common";
 import type { GqlContextType } from "@nestjs/graphql";
+import type { NodeResponse as Response } from "@nestjs/platform-node";
 import type { ApiError, ApiFail } from "@packages/contracts";
-import type { Response } from "express";
 import { GraphQLError } from "graphql";
-import { DomainError, type DomainErrorKind } from "../../domain/domain-error.js";
+import {
+  DomainError,
+  type DomainErrorKind,
+} from "../../domain/domain-error.js";
 
 const STATUS: Record<DomainErrorKind, HttpStatus> = {
   invalid: HttpStatus.BAD_REQUEST,

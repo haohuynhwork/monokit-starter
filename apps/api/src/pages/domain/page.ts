@@ -70,6 +70,9 @@ export class Page {
   get id(): bigint | null {
     return this.props.id;
   }
+  get title(): string {
+    return this.props.title;
+  }
   get parentId(): bigint | null {
     return this.props.parentId;
   }

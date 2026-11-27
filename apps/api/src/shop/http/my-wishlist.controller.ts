@@ -22,12 +22,12 @@ import {
   CurrentUser,
 } from "../../common/http/guards/auth.decorators.js";
 import { IdPipe } from "../../common/http/pipes/id.pipe.js";
+import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import {
   ApiFailResponse,
   ApiZodBody,
   ApiZodResponse,
 } from "../../common/http/setup/openapi.js";
-import { ZodValidationPipe } from "../../common/http/pipes/zod-validation.pipe.js";
 import { AddToWishlistCommand } from "../application/commands/add-to-wishlist.command.js";
 import { MergeWishlistCommand } from "../application/commands/merge-wishlist.command.js";
 import { RemoveFromWishlistCommand } from "../application/commands/remove-from-wishlist.command.js";

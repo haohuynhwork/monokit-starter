@@ -4,7 +4,6 @@ import { AttachAssetCommand } from "../../../storage/application/commands/attach
 import { DeleteAssetCommand } from "../../../storage/application/commands/delete-asset.command.js";
 import { EnsureFolderCommand } from "../../../storage/application/commands/ensure-folder.command.js";
 import { UploadAssetCommand } from "../../../storage/application/commands/upload-asset.command.js";
-import { AVATAR_POLICY } from "../../../storage/domain/file-policy.js";
 import {
   ROLE_PERMISSIONS_READER,
   type RolePermissionsReader,
@@ -43,7 +42,7 @@ export class SetAvatarHandler implements ICommandHandler<SetAvatarCommand> {
       new UploadAssetCommand(
         command.content,
         command.filename,
-        AVATAR_POLICY,
+        "avatar",
         "public",
         {
           id: command.userId,
