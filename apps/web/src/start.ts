@@ -1,4 +1,8 @@
-import { createMiddleware, createStart } from "@tanstack/react-start";
+import {
+  createCsrfMiddleware,
+  createMiddleware,
+  createStart,
+} from "@tanstack/react-start";
 import { withBase } from "@/lib/url";
 
 // The base path ('/monokit'; '' at the root)
@@ -87,8 +91,17 @@ const apiProxy = createMiddleware().server(async ({ request, next }) => {
   });
 });
 
+// Server functions (public-api, public-shop, the contact form) are
+// same-origin RPC: reject calls a page on another site makes the browser
+// send (Sec-Fetch-Site, else Origin/Referer). Proxied /api requests aren't
+// server functions, so the filter leaves them alone.
+const csrfMiddleware = createCsrfMiddleware({
+  filter: (ctx) => ctx.handlerType === "serverFn",
+});
+
 export const startInstance = createStart(() => ({
   requestMiddleware: [
+    csrfMiddleware,
     apiProxy,
   ],
 }));

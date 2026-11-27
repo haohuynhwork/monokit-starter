@@ -4,8 +4,8 @@ import {
   SetMetadata,
 } from "@nestjs/common";
 import { GqlExecutionContext } from "@nestjs/graphql";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import { Throttle, type ThrottlerModuleOptions } from "@nestjs/throttler";
-import type { Request } from "express";
 
 // Opt-in per route: the web server renders pages for every visitor, and its
 // calls without a forwarded visitor IP all share one address, so a global

@@ -15,7 +15,7 @@ describe("GraphQL schema", () => {
   it("builds from all resolvers", async () => {
     const src = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
     const resolvers: Type[] = [];
-    for (const file of globSync("*/graphql/*.resolver.ts", {
+    for (const file of globSync("{contexts/*,common}/graphql/*.resolver.ts", {
       cwd: src,
     })) {
       const mod = (await import(resolve(src, file))) as Record<string, unknown>;

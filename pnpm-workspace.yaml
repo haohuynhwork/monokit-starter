@@ -19,7 +19,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - "@prisma/*"
   - bullmq@6.5.3
-  - prisma@8.0.0-rc.34
+  - prisma@8.0.0-rc.36
   - "@tanstack/router-generator@1.168.0"
   - "@tanstack/router-plugin@1.169.0"
   - "@tanstack/router-utils@1.163.0"

@@ -1,9 +1,12 @@
 import type { IncomingMessage } from "node:http";
 import type { ApolloDriverConfig } from "@nestjs/apollo";
-import type { Request, Response } from "express";
+import type {
+  NodeRequest as Request,
+  NodeResponse as Response,
+} from "@nestjs/platform-node";
 import type { Context } from "graphql-ws";
-import { API_PREFIX } from "../http/setup/api-prefix.js";
 import type { AuthUser } from "../http/guards/auth.decorators.js";
+import { API_PREFIX } from "../http/setup/api-prefix.js";
 import { graphqlConfig } from "./graphql.config.js";
 
 // From a connection_init payload: the user, undefined for an anonymous

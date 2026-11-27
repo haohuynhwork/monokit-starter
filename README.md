@@ -18,7 +18,7 @@ A pnpm monorepo for starting new projects:
 make env            # .env from .env.example; set the secrets
 pnpm install
 make up             # Postgres + Valkey in Docker
-make db.sh c="prisma db migrate"   # apply packages/db/migrations
+make db.sh c="prisma db migrate"   # apply packages/database/migrations
 make seed           # admin@, editor@, author@example.com (SEED_PASSWORD)
 make dev            # packages (watch) + api + web
 ```
@@ -37,5 +37,5 @@ architecture and conventions, and `ideas/` for each domain's design notes.
 2. Rename `monokit` in `package.json`, `.env.example` (`PROJECT_NAME`),
    `compose*.yaml`, `apps/web/src/lib/app-prefix.ts` and the titles in
    `apps/web/src/routes/`.
-3. Add bounded contexts under `apps/api/src/<context>/` and their routes
+3. Add bounded contexts under `apps/api/src/contexts/<context>/` and their routes
    under `apps/web/src/routes/`.

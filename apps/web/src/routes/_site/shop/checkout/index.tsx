@@ -211,7 +211,7 @@ function CheckoutPage() {
 
   return (
     <Frame>
-      <div className="grid gap-10 md:grid-cols-[1fr_22rem]">
+      <div className="grid gap-6 md:grid-cols-[1fr_22rem]">
         <section aria-label="Delivery and payment">
           <CheckoutForm
             addresses={addresses}
@@ -221,7 +221,7 @@ function CheckoutPage() {
             disabled={!!buyNow && !!problem}
           />
         </section>
-        <aside className="order-first flex h-fit flex-col gap-4 rounded-lg border p-4 md:sticky md:top-20 md:order-none">
+        <aside className="order-first flex h-fit flex-col gap-4 rounded-lg border bg-card p-4 md:sticky md:top-20 md:order-none">
           <h2 className="font-semibold">Order summary</h2>
           <ul className="flex flex-col gap-3">
             {lines.map((l) => (

@@ -413,6 +413,7 @@ export type RoleView = {
 // GET /users/permissions: what each role may do
 export type Permissions = {
   roles: Role[];
+  systemRoles: Role[];
   permissions: {
     key: string;
     group: string;
@@ -431,6 +432,18 @@ export type BlockType =
   | "postList"
   | "contactForm"
   | "faq"
+  | "features"
+  | "stats"
+  | "steps"
+  | "testimonials"
+  | "logos"
+  | "imageTiles"
+  | "mediaText"
+  | "pricing"
+  | "callToAction"
+  | "announcement"
+  | "brand"
+  | "linkColumns"
   | "columns";
 
 export type Block = {
@@ -498,6 +511,9 @@ export type PageLayout = {
   isDefault: boolean;
   settings: Partial<LayoutFields> & {
     version?: number;
+    // The site header and footer; used from the default layout only
+    headerBlocks?: Block[];
+    footerBlocks?: Block[];
   };
   pageCount: number;
   updatedAt: string;

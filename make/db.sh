@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Opens a shell in packages/db with DATABASE_URL pointing at the local db.
+# Opens a shell in packages/database with DATABASE_URL pointing at the local db.
 # Any arguments run as a command there instead (make/db.sh prisma db verify).
 set -euo pipefail
 
@@ -7,7 +7,7 @@ set -euo pipefail
 load_env
 export_database_url
 
-cd "$root/packages/db"
+cd "$root/packages/database"
 # `prisma ...` runs the package's CLI without going through pnpm
 export PATH="$PWD/node_modules/.bin:$PATH"
 

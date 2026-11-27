@@ -1,9 +1,9 @@
 import { Logger } from "@nestjs/common";
 import type { CommandBus } from "@nestjs/cqrs";
 import { COUNTRIES, subdivisions } from "@packages/geo";
-import { SeedRegionsCommand } from "../geo/application/commands/seed-regions.command.js";
-import type { Actor } from "../geo/domain/geo.js";
-import { ADMIN_PERMISSIONS } from "../users/domain/permissions.js";
+import { SeedRegionsCommand } from "../contexts/geo/application/commands/seed-regions.command.js";
+import type { Actor } from "../contexts/geo/domain/geo.js";
+import { ADMIN_PERMISSIONS } from "../contexts/users/domain/permissions.js";
 
 const SYSTEM: Actor = {
   id: 0n,

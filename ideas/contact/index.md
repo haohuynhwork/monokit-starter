@@ -40,10 +40,10 @@ CREATE INDEX contact_messages_inbox ON contact_messages (status, created_at)
     WHERE deleted_at IS NULL;
 ```
 
-In the contract: `ContactMessage` (`packages/db/src/prisma/contracts/
+In the contract: `ContactMessage` (`packages/database/src/prisma/contracts/
 contact.prisma`), camelCase like the rest. No link to the page or block
 for now.
-- Context `contact` (`apps/api/src/contact/`). Pages'
+- Context `contact` (`apps/api/src/contexts/contact/`). Pages'
   `SendContactMessageHandler` checks the message against the block, then
   runs `SubmitContactMessageCommand`: insert the row, then queue the mail
   (`SendEmailCommand`, to the block's `to`, else the site's sender address)

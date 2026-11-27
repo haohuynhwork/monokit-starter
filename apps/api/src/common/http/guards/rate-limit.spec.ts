@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Post } from "@nestjs/common";
 import { APP_GUARD } from "@nestjs/core";
-import type { NestExpressApplication } from "@nestjs/platform-express";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { Test } from "@nestjs/testing";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import request from "supertest";
@@ -27,7 +27,7 @@ class TestController {
 }
 
 describe("RateLimit", () => {
-  let app: NestExpressApplication;
+  let app: NestNodeApplication;
 
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -44,8 +44,11 @@ describe("RateLimit", () => {
         },
       ],
     }).compile();
-    app = moduleRef.createNestApplication<NestExpressApplication>();
-    app.set("trust proxy", "loopback");
+    app = moduleRef.createNestApplication<NestNodeApplication>(
+      new NodeAdapter({
+        trustProxy: "loopback",
+      }),
+    );
     await app.init();
   });
 

@@ -1,6 +1,8 @@
+import { BlockList } from "@/components/blocks/block-list";
+import { PageContext } from "@/components/blocks/page-context";
+import { bleeds } from "@/components/blocks/view-kit";
 import type { PublicPageView } from "@/lib/site/public-api";
 import type { LayoutFields } from "@/lib/types";
-import { BlockList, PageContext } from "./block-renderer";
 
 // Frames a page's blocks by its resolved layout (ideas/pages "Layout"). A
 // template ignores fields it doesn't use. The site header and footer live in
@@ -30,6 +32,10 @@ function chromeCss(layout: LayoutFields): string {
   const header = layout.template === "blank" ? "none" : layout.header;
   const footer = layout.template === "blank" ? "none" : layout.footer;
   const rules: string[] = [];
+  if (layout.template === "landing") {
+    // No gap between the last band and the footer
+    rules.push("[data-site-footer]{margin-top:0}");
+  }
   if (header === "none") {
     rules.push("[data-site-header]{display:none}");
   }
@@ -62,6 +68,13 @@ export function PageFrame({ page }: { page: PublicPageView }) {
       ? "max-w-none"
       : WIDTH[layout.width];
   const css = chromeCss(layout);
+  // Landing pages: a band first or last meets the header or footer
+  const first = page.blocks[0];
+  const last = page.blocks.at(-1);
+  const landingPad = [
+    first && bleeds(first.type, first.props) ? "" : "pt-4",
+    last && bleeds(last.type, last.props) ? "" : "pb-16",
+  ].join(" ");
   const sidebar = layout.template === "sidebar" ? layout.sidebar : null;
 
   const main = (
@@ -71,7 +84,11 @@ export function PageFrame({ page }: { page: PublicPageView }) {
           {page.title}
         </h1>
       )}
-      <BlockList blocks={page.blocks} gap={gap} />
+      <BlockList
+        blocks={page.blocks}
+        gap={gap}
+        contained={layout.template === "landing"}
+      />
     </div>
   );
 
@@ -85,7 +102,7 @@ export function PageFrame({ page }: { page: PublicPageView }) {
       <div className={`min-h-[60vh] ${BACKGROUND[layout.background]}`}>
         {css && <style>{css}</style>}
         <main
-          className={`mx-auto w-full ${width} ${layout.template === "landing" ? "" : "px-4 py-10"}`}
+          className={`mx-auto w-full ${width} ${layout.template === "landing" ? landingPad : "px-4 py-10"}`}
         >
           {sidebar ? (
             <div

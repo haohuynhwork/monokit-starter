@@ -241,6 +241,28 @@ export const getPostTags = createServerFn({
   method: "GET",
 }).handler(async () => (await get<PublicTag[]>("/public/posts/tags")) ?? []);
 
+export type SiteChrome = {
+  headerBlocks: Block[];
+  footerBlocks: Block[];
+};
+
+// The site header and footer blocks (default layout); sent as JSON text
+// like pages (Block props are typed unknown)
+const fetchSiteChrome = createServerFn({
+  method: "GET",
+}).handler(async () =>
+  JSON.stringify(
+    (await get<SiteChrome>("/public/pages/chrome")) ?? {
+      headerBlocks: [],
+      footerBlocks: [],
+    },
+  ),
+);
+
+export async function getSiteChrome(): Promise<SiteChrome> {
+  return JSON.parse(await fetchSiteChrome()) as SiteChrome;
+}
+
 export const getMenu = createServerFn({
   method: "GET",
 }).handler(async () => (await get<MenuItem[]>("/public/pages/menu")) ?? []);

@@ -1,3 +1,5 @@
+import type { WebUrls } from "../application/ports/web-urls.js";
+
 // PUBLIC_WEB_URL: the web app's public URL with its base path, e.g.
 // "https://example.com/my-cms", or just "/my-cms" without an origin. The
 // same value the web is built with.
@@ -16,3 +18,9 @@ export const webUrl = (): string | null =>
 
 // '/serve/a.png' -> '/my-cms/serve/a.png'
 export const webPath = (path: string): string => `${WEB_BASE_PATH}${path}`;
+
+// The WEB_URLS port, from the values above
+export const envWebUrls: WebUrls = {
+  webUrl,
+  webPath,
+};

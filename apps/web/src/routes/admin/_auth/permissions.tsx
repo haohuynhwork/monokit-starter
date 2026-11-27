@@ -63,6 +63,10 @@ function RolesSection() {
   ) : null;
 }
 
+// Widths (rem) of the pinned columns, so each knows its left offset
+const PERMISSION_COL = 14;
+const ROLE_COL = 7;
+
 function Matrix() {
   const { error, data, roles: roleViews } = Route.useLoaderData();
   const label = (key: string) =>
@@ -72,7 +76,24 @@ function Matrix() {
   if (error || !data) {
     return <p className="text-sm text-destructive">{error}</p>;
   }
-  const { roles, permissions } = data;
+  const { permissions, systemRoles } = data;
+  // Built-in roles first, pinned with the permission column while custom
+  // roles scroll sideways
+  const roles = [
+    ...data.roles.filter((r) => systemRoles.includes(r)),
+    ...data.roles.filter((r) => !systemRoles.includes(r)),
+  ];
+  const pin = (role: string, cell: string) => {
+    const i = systemRoles.indexOf(role);
+    return i < 0
+      ? undefined
+      : {
+          className: `sticky z-10 ${cell} ${i === systemRoles.length - 1 ? "border-r" : ""}`,
+          style: {
+            left: `${PERMISSION_COL + i * ROLE_COL}rem`,
+          },
+        };
+  };
   // Keeps the api's order, one heading row per group
   const groups = [
     ...new Set(permissions.map((p) => p.group)),
@@ -83,9 +104,24 @@ function Matrix() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Permission</TableHead>
+            <TableHead
+              className="sticky left-0 z-10 bg-card"
+              style={{
+                width: `${PERMISSION_COL}rem`,
+                minWidth: `${PERMISSION_COL}rem`,
+              }}
+            >
+              Permission
+            </TableHead>
             {roles.map((role) => (
-              <TableHead key={role} className="relative min-w-28 text-center">
+              <TableHead
+                key={role}
+                className={`relative min-w-28 text-center ${pin(role, "bg-card")?.className ?? ""}`}
+                style={{
+                  minWidth: `${ROLE_COL}rem`,
+                  ...pin(role, "")?.style,
+                }}
+              >
                 {label(role)}
                 {role === me.role && (
                   <Badge
@@ -112,15 +148,19 @@ function Matrix() {
             ...permissions
               .filter((p) => p.group === group)
               .map((p) => (
-                <TableRow key={p.key}>
-                  <TableCell>
+                <TableRow key={p.key} className="group">
+                  <TableCell className="sticky left-0 z-10 bg-card group-hover:bg-muted">
                     <div>{p.label}</div>
                     <code className="text-xs text-muted-foreground">
                       {p.key}
                     </code>
                   </TableCell>
                   {roles.map((role) => (
-                    <TableCell key={role} className="text-center">
+                    <TableCell
+                      key={role}
+                      className={`text-center ${pin(role, "bg-card group-hover:bg-muted")?.className ?? ""}`}
+                      style={pin(role, "")?.style}
+                    >
                       {p.roles.includes(role) ? (
                         <Check
                           className="mx-auto size-4 text-primary"

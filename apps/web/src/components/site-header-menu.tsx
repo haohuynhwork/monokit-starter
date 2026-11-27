@@ -16,6 +16,7 @@ import {
 import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 import { LayoutDashboard, LogOut, Package, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
+import { NotificationBell } from "@/components/notifications";
 import { initials } from "@/lib/initials";
 import { currentUser } from "@/lib/site/shop-client";
 import { isStaff, logout } from "@/lib/site/site-session";
@@ -77,59 +78,63 @@ export function HeaderUserMenu() {
     });
   };
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 px-1.5"
-          aria-label="Open profile menu"
-        >
-          <Avatar className="size-6">
-            {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-            <AvatarFallback className="text-[0.65rem]">
-              {initials(user.displayName)}
-            </AvatarFallback>
-          </Avatar>
-          <span className="hidden max-w-32 truncate sm:inline">{name}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="truncate font-medium text-foreground">
-            {user.displayName}
-          </span>
-          <span className="truncate text-xs font-normal">{user.email}</span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuGroup>
-          <DropdownMenuItem asChild>
-            <Link to="/account">
-              <UserRound />
-              My account
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to="/account/orders">
-              <Package />
-              My orders
-            </Link>
-          </DropdownMenuItem>
-          {isStaff(user) && (
+    <div className="flex items-center gap-1">
+      {/* Every notification type is for staff so far */}
+      {isStaff(user) && <NotificationBell />}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-2 px-1.5"
+            aria-label="Open profile menu"
+          >
+            <Avatar className="size-6">
+              {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
+              <AvatarFallback className="text-[0.65rem]">
+                {initials(user.displayName)}
+              </AvatarFallback>
+            </Avatar>
+            <span className="hidden max-w-32 truncate sm:inline">{name}</span>
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuLabel className="flex flex-col gap-0.5">
+            <span className="truncate font-medium text-foreground">
+              {user.displayName}
+            </span>
+            <span className="truncate text-xs font-normal">{user.email}</span>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
             <DropdownMenuItem asChild>
-              <Link to="/admin">
-                <LayoutDashboard />
-                Admin panel
+              <Link to="/account">
+                <UserRound />
+                My account
               </Link>
             </DropdownMenuItem>
-          )}
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onSelect={signOut}>
-          <LogOut />
-          Sign out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+            <DropdownMenuItem asChild>
+              <Link to="/account/orders">
+                <Package />
+                My orders
+              </Link>
+            </DropdownMenuItem>
+            {isStaff(user) && (
+              <DropdownMenuItem asChild>
+                <Link to="/admin">
+                  <LayoutDashboard />
+                  Admin panel
+                </Link>
+              </DropdownMenuItem>
+            )}
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={signOut}>
+            <LogOut />
+            Sign out
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

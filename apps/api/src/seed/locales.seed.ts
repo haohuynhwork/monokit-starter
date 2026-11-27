@@ -1,11 +1,11 @@
 import { Logger } from "@nestjs/common";
 import type { CommandBus, QueryBus } from "@nestjs/cqrs";
-import { CreateCurrencyCommand } from "../geo/application/commands/create-currency.command.js";
-import { CreateLocaleCommand } from "../geo/application/commands/create-locale.command.js";
-import { ListCurrenciesQuery } from "../geo/application/queries/list-currencies.query.js";
-import { ListLocalesQuery } from "../geo/application/queries/list-locales.query.js";
-import type { Actor } from "../geo/domain/geo.js";
-import { ADMIN_PERMISSIONS } from "../users/domain/permissions.js";
+import { CreateCurrencyCommand } from "../contexts/geo/application/commands/create-currency.command.js";
+import { CreateLocaleCommand } from "../contexts/geo/application/commands/create-locale.command.js";
+import { ListCurrenciesQuery } from "../contexts/geo/application/queries/list-currencies.query.js";
+import { ListLocalesQuery } from "../contexts/geo/application/queries/list-locales.query.js";
+import type { Actor } from "../contexts/geo/domain/geo.js";
+import { ADMIN_PERMISSIONS } from "../contexts/users/domain/permissions.js";
 
 const SYSTEM: Actor = {
   id: 0n,

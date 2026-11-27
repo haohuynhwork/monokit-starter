@@ -21,27 +21,27 @@
     "@packages/editor": "workspace:*",
     "@packages/geo": "workspace:*",
     "@packages/ui": "workspace:*",
-    "@tanstack/react-router": "^1.170.0",
-    "@tanstack/react-start": "^1.169.5",
+    "@tanstack/react-router": "^1.170.46",
+    "@tanstack/react-start": "^1.169.7",
     "glightbox": "^3.3.1",
-    "lucide-react": "^1.65.0",
+    "lucide-react": "^1.82.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "socket.io-client": "^4.8.4",
     "srvx": "^1.0.8",
     "swiper": "^12.2.0",
-    "tinymce": "^8.10.1"
+    "tinymce": "^8.11.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.0",
-    "@tanstack/devtools-vite": "^0.8.6",
-    "@tanstack/react-devtools": "^0.10.14",
-    "@tanstack/react-router-devtools": "^1.167.2",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitejs/plugin-react": "^6.0.0",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vite": "^8.0.0"
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/devtools-vite": "^0.8.7",
+    "@tanstack/react-devtools": "^0.10.15",
+    "@tanstack/react-router-devtools": "^1.167.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.0"
   }
 }

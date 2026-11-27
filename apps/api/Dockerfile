@@ -7,28 +7,28 @@ WORKDIR /repo
 FROM base AS build
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY apps/api/package.json apps/api/
-COPY packages/db/package.json packages/db/
+COPY packages/database/package.json packages/database/
 COPY packages/nest/package.json packages/nest/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/geo/package.json packages/geo/
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @apps/api...
-COPY packages/db packages/db
+COPY packages/database packages/database
 COPY packages/nest packages/nest
 COPY packages/contracts packages/contracts
 COPY packages/geo packages/geo
 COPY apps/api apps/api
-# api... builds @packages/db, @packages/nest, @packages/contracts and @packages/geo before the api
+# api... builds @packages/database, @packages/nest, @packages/contracts and @packages/geo before the api
 RUN pnpm --filter @apps/api... build \
 	&& pnpm deploy --filter @apps/api --prod --legacy /out \
 	&& cp -r apps/api/dist /out/dist
 
-# Migrator deps: only @packages/db (prisma CLI is a devDependency), none of api's toolchain
+# Migrator deps: only @packages/database (prisma CLI is a devDependency), none of api's toolchain
 FROM base AS migrate-build
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
-COPY packages/db/package.json packages/db/
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @packages/db
-COPY packages/db packages/db
-RUN pnpm deploy --filter @packages/db --legacy /out
+COPY packages/database/package.json packages/database/
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile --filter @packages/database
+COPY packages/database packages/database
+RUN pnpm deploy --filter @packages/database --legacy /out
 
 # One-shot migrator: prisma CLI + config + migrations/, without pnpm or the build stage's layers
 FROM node:26.12.0-slim AS migrate

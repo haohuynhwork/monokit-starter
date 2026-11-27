@@ -1,6 +1,6 @@
 import type { CommandBus } from "@nestjs/cqrs";
-import { CreateUserCommand } from "../users/application/commands/create-user.command.js";
-import { EmailTakenError } from "../users/domain/user.errors.js";
+import { CreateUserCommand } from "../contexts/users/application/commands/create-user.command.js";
+import { EmailTakenError } from "../contexts/users/domain/user.errors.js";
 import { seedUsers } from "./users.seed.js";
 
 describe("seedUsers", () => {

@@ -3,25 +3,14 @@ import {
   type ExecutionContext,
   SetMetadata,
 } from "@nestjs/common";
-import type { Request } from "express";
+import type { NodeRequest as Request } from "@nestjs/platform-node";
 import type { Actor } from "../../domain/actor.js";
+import type { AuthUser } from "../../domain/auth-user.js";
 import { requestOf } from "../request/request.js";
 
 // Shared by every context's controllers; the guard lives in auth/http.
 
-// A role's key: a built-in one or one an admin created (ideas/users "Roles")
-export type Role = string;
-
-// Set on the request by the auth guard from a verified access token
-export interface AuthUser {
-  id: bigint;
-  role: Role;
-  // What the role may do (users/domain/permissions.ts), resolved when the
-  // request authenticates
-  permissions: ReadonlySet<string>;
-  // The device's session (auth's UserSession row)
-  sessionId: bigint;
-}
+export type { AuthUser, Role } from "../../domain/auth-user.js";
 
 export type AuthenticatedRequest = Request & {
   user?: AuthUser;

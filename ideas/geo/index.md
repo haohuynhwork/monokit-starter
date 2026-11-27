@@ -2,7 +2,7 @@
 
 Reference data managed by staff: regions (the address pick list), the
 site's locales, and the currencies prices can be shown in. Context
-`apps/api/src/geo`; other contexts read it through `FindRegionQuery` /
+`apps/api/src/contexts/geo`; other contexts read it through `FindRegionQuery` /
 `ListRegionsQuery` on the `QueryBus`. Countries themselves are not a table:
 they come from `@packages/geo` (ISO 3166-1).
 

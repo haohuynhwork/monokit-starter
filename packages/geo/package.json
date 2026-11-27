@@ -17,10 +17,10 @@
   },
   "devDependencies": {
     "country-region-data": "4.1.0",
-    "tsdown": "^0.23.1",
+    "tsdown": "^0.23.7",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "libphonenumber-js": "^1.13.16"
+    "libphonenumber-js": "^1.13.17"
   }
 }

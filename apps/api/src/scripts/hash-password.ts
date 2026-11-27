@@ -4,8 +4,8 @@
 //
 //   make hash-password
 //   printf %s 'secret123' | make hash-password
-import { Password } from "../users/domain/password.js";
-import { Argon2PasswordHasher } from "../users/infrastructure/argon2-password-hasher.js";
+import { Password } from "../contexts/users/domain/password.js";
+import { Argon2PasswordHasher } from "../contexts/users/infrastructure/argon2-password-hasher.js";
 
 async function readPiped(): Promise<string> {
   let input = "";

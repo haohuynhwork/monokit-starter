@@ -17,6 +17,7 @@ import {
 import { Input } from "@packages/ui/components/input";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useState, useTransition } from "react";
+import { type BlockChoices, BlockEditor } from "@/components/blocks/block-editor";
 import type { LayoutFields, PageLayout } from "@/lib/types";
 import {
   createLayout,
@@ -25,7 +26,6 @@ import {
   type PageState,
   saveLayout,
 } from "./actions";
-import { type BlockChoices, BlockEditor } from "./block-editor";
 import { LAYOUT_CHOICES, TEMPLATE_LABELS } from "./layout-fields";
 
 const selectClass =
@@ -187,6 +187,49 @@ export function LayoutEditor({
             </CardContent>
           </Card>
         )}
+        {/* The site's header and footer live on the default layout */}
+        {layout.isDefault
+          ? (
+              [
+                [
+                  "headerBlocks",
+                  "header",
+                  "Site header",
+                  "Shown above the menu on every page: announcement bars.",
+                ],
+                [
+                  "footerBlocks",
+                  "footer",
+                  "Site footer",
+                  "Shown at the bottom of every page, shop included. Empty: the built-in footer.",
+                ],
+              ] as const
+            ).map(([field, place, title, hint]) => (
+              <Card key={field}>
+                <CardHeader>
+                  <CardTitle>{title}</CardTitle>
+                  <p className="text-sm text-muted-foreground">{hint}</p>
+                </CardHeader>
+                <CardContent>
+                  <BlockEditor
+                    blocks={settings[field] ?? []}
+                    place={place}
+                    choices={choices}
+                    onChange={(blocks) =>
+                      setSettings({
+                        ...settings,
+                        [field]: blocks,
+                      })
+                    }
+                  />
+                </CardContent>
+              </Card>
+            ))
+          : !isNew && (
+              <p className="text-sm text-muted-foreground">
+                The site header and footer are edited on the default layout.
+              </p>
+            )}
       </div>
 
       <div className="flex flex-col gap-4">

@@ -1,5 +1,8 @@
 import { ApolloDriver, type ApolloDriverConfig } from "@nestjs/apollo";
-import type { Request, Response } from "express";
+import type {
+  NodeRequest as Request,
+  NodeResponse as Response,
+} from "@nestjs/platform-node";
 import { API_PREFIX } from "../http/setup/api-prefix.js";
 import { docsEnabled } from "../http/setup/docs.js";
 

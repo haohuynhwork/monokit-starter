@@ -157,7 +157,8 @@ function RenameDialog({ tag, onClose }: { tag: PostTag; onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>Rename tag</DialogTitle>
           <DialogDescription>
-            The slug follows the name, so its page at /posts/tags/{tag.slug} moves.
+            The slug follows the name, so its page at /posts/tags/{tag.slug}{" "}
+            moves.
           </DialogDescription>
         </DialogHeader>
         <form noValidate onSubmit={submit} className="flex flex-col gap-4">

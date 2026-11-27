@@ -1,8 +1,8 @@
 import { Logger } from "@nestjs/common";
 import type { CommandBus } from "@nestjs/cqrs";
-import { CreateUserCommand } from "../users/application/commands/create-user.command.js";
-import { EmailTakenError } from "../users/domain/user.errors.js";
-import type { UserRole } from "../users/domain/user.js";
+import { CreateUserCommand } from "../contexts/users/application/commands/create-user.command.js";
+import { EmailTakenError } from "../contexts/users/domain/user.errors.js";
+import type { UserRole } from "../contexts/users/domain/user.js";
 
 const USERS: {
   email: string;

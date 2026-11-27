@@ -4,6 +4,23 @@ import { formatMoney } from "@/lib/money";
 import type { Product, ProductVariant } from "@/lib/types";
 import { WishlistButton } from "./wishlist-button";
 
+// A badge on the photo: sold out, on sale, or added in the last 30 days
+function badgeOf(product: Product): string | null {
+  if (product.status !== "active") {
+    return "No longer sold";
+  }
+  if (!product.inStock) {
+    return "Sold out";
+  }
+  if (product.variants.some((v) => v.salePrice !== null)) {
+    return "Sale";
+  }
+  const age = Date.now() - new Date(product.createdAt).getTime();
+  return age < 30 * 86_400_000 ? "New" : null;
+}
+
+// Borderless card: tall photo on a soft ground (the second photo on hover),
+// badge, option swatches or values, name, price and rating
 export function ProductCard({
   product,
   currency,
@@ -11,38 +28,110 @@ export function ProductCard({
   product: Product;
   currency: string;
 }) {
+  const badge = badgeOf(product);
+  const hover = product.gallery.find(
+    (g) => g.assetId !== product.cover?.assetId,
+  );
+  // The first option with pictures shows as swatches; else the first
+  // option's values as chips ("S", "M", "L")
+  const swatchOption = product.options.find(
+    (o) => Object.keys(o.images).length > 0,
+  );
+  const chipOption = swatchOption ? null : product.options[0];
   // The heart sits beside the link, not in it (no button inside an <a>)
   return (
-    <div className="group relative flex w-full flex-col overflow-hidden rounded-lg border">
+    <div className="group relative flex w-full flex-col">
       <Link
         to="/shop/products/$slug"
         params={{
           slug: product.slug,
         }}
-        className="flex flex-1 flex-col"
+        className="flex flex-1 flex-col gap-3"
       >
-        <div className="aspect-square w-full overflow-hidden bg-muted">
+        <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
           {product.cover && (
             <img
               // Already a full path from the api (base path included)
               src={product.cover.url}
               alt=""
               loading="lazy"
-              className="size-full object-cover transition-transform group-hover:scale-105"
+              className={cn(
+                "size-full object-cover transition duration-500 group-hover:scale-[1.03]",
+                hover && "group-hover:opacity-0",
+              )}
             />
           )}
+          {hover && (
+            <img
+              src={hover.url}
+              alt=""
+              loading="lazy"
+              className="absolute inset-0 size-full object-cover opacity-0 transition duration-500 group-hover:opacity-100"
+            />
+          )}
+          {badge && (
+            <span
+              className={cn(
+                "absolute top-3 left-3 rounded-sm px-2 py-1 text-xs font-semibold",
+                badge === "Sale"
+                  ? "bg-secondary text-secondary-foreground"
+                  : "bg-card text-foreground",
+              )}
+            >
+              {badge}
+            </span>
+          )}
         </div>
-        <div className="flex flex-1 flex-col gap-1 p-3">
-          <h2 className="line-clamp-2 min-h-12 font-medium group-hover:underline">
+        <div className="flex flex-1 flex-col gap-1.5">
+          {swatchOption && (
+            <div className="flex items-center gap-1.5">
+              {swatchOption.values
+                .filter((v) => swatchOption.images[v])
+                .slice(0, 5)
+                .map((v) => (
+                  <img
+                    key={v}
+                    src={swatchOption.images[v]?.url}
+                    alt={v}
+                    title={v}
+                    className="size-6 rounded-full border object-cover"
+                  />
+                ))}
+              {swatchOption.values.length > 5 && (
+                <span className="text-sm text-muted-foreground">
+                  +{swatchOption.values.length - 5}
+                </span>
+              )}
+            </div>
+          )}
+          <h2 className="line-clamp-2 font-medium group-hover:underline">
             {product.name}
           </h2>
           <Price product={product} currency={currency} />
-          {product.status !== "active" ? (
-            <p className="text-xs text-muted-foreground">No longer sold</p>
-          ) : (
-            !product.inStock && (
-              <p className="text-xs text-muted-foreground">Out of stock</p>
-            )
+          {product.rating.count > 0 && product.rating.average !== null && (
+            <p className="flex items-center gap-1.5 text-sm">
+              <Stars value={product.rating.average} />
+              <span className="text-muted-foreground">
+                ({product.rating.count})
+              </span>
+            </p>
+          )}
+          {chipOption && (
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              {chipOption.values.slice(0, 4).map((v) => (
+                <span
+                  key={v}
+                  className="rounded-sm bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                >
+                  {v}
+                </span>
+              ))}
+              {chipOption.values.length > 4 && (
+                <span className="px-1 py-0.5 text-xs text-muted-foreground">
+                  +{chipOption.values.length - 4}
+                </span>
+              )}
+            </div>
           )}
         </div>
       </Link>
@@ -110,7 +199,7 @@ export function Stars({ value }: { value: number }) {
   const full = Math.round(value);
   return (
     <span role="img" aria-label={`${value.toFixed(1)} of 5 stars`}>
-      <span className="text-amber-500">{"★".repeat(full)}</span>
+      <span className="text-foreground">{"★".repeat(full)}</span>
       <span className="text-muted-foreground/40">{"★".repeat(5 - full)}</span>
     </span>
   );

@@ -120,17 +120,27 @@ string (1..40 of `A-Za-z0-9_-`, unique in the list), stable across edits
 props are code (`pages/domain/block-types.ts`), like `CONFIG_KEYS` in
 `../configs`; unknown types are refused.
 
-| type          | props                                                                                                                                                                  | renders                                                 |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `richText`    | `html`                                                                                                                                                                 | prose, sanitized like post content                      |
-| `hero`        | `title`, `subtitle?`, `imageKey?`, `cta? {label, href}` (`href`: `/path`, `https://` or `mailto:`)                                                                     | banner; not in columns or sidebars                      |
-| `image`       | `assetKey`, `alt`, `caption?`                                                                                                                                          | one image                                               |
-| `gallery`     | `assetKeys[]` (1..48)                                                                                                                                                  | grid of images                                          |
-| `productGrid` | `productCategoryId?` (`../orders/product-categories`; that category only, none = all), `limit` (1..48, max 8 in a sidebar), `sort` (`newest`, `priceAsc`, `priceDesc`) | products, queried at render                             |
-| `postList`    | `tagId?` (`../posts/tags`), `limit` (1..24)                                                                                                                            | latest published posts                                  |
-| `contactForm` | `title?`, `fields[]` (`name`, `email`, `phone`, `subject`, `message`; no duplicates, `email` or `phone` required), `to?` (email)                                       | form posting to `POST /public/contact`; not in sidebars |
-| `faq`         | `items[] {question, answer}` (1..50)                                                                                                                                   | accordion                                               |
-| `columns`     | `columns[] { blocks[] }` (2..4)                                                                                                                                        | side-by-side blocks; not in columns or sidebars         |
+| type           | props                                                                                                                                                                        | renders                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `richText`     | `html`                                                                                                                                                                       | prose, sanitized like post content                      |
+| `hero`         | `eyebrow?`, `title`, `subtitle?`, `imageKey?`, `variant?` (`overlay`, `split`, `centered`), `cta? {label, href}`, `secondaryCta?` (`href`: `/path`, `https://` or `mailto:`) | banner; not in columns or sidebars                      |
+| `image`        | `assetKey`, `alt`, `caption?`                                                                                                                                                | one image                                               |
+| `gallery`      | `assetKeys[]` (1..48)                                                                                                                                                        | grid of images                                          |
+| `productGrid`  | `productCategoryId?` (`../orders/product-categories`; that category only, none = all), `limit` (1..48, max 8 in a sidebar), `sort` (`newest`, `priceAsc`, `priceDesc`)       | products, queried at render                             |
+| `postList`     | `tagId?` (`../posts/tags`), `limit` (1..24)                                                                                                                                  | latest published posts                                  |
+| `contactForm`  | `title?`, `fields[]` (`name`, `email`, `phone`, `subject`, `message`; no duplicates, `email` or `phone` required), `to?` (email)                                             | form posting to `POST /public/contact`; not in sidebars |
+| `faq`          | `items[] {question, answer}` (1..50)                                                                                                                                         | accordion                                               |
+| `features`     | `title?`, `subtitle?`, `columns` (2..4), `items[] {icon, title, text?}` (1..12; `icon` from `BLOCK_ICONS`)                                                                   | icon cards; not in sidebars                             |
+| `stats`        | `title?`, `items[] {value, label}` (1..6; `value` is text, e.g. `10k+`)                                                                                                      | big numbers; not in sidebars                            |
+| `steps`        | `title?`, `subtitle?`, `items[] {title, text?}` (2..8)                                                                                                                       | numbered steps; not in sidebars                         |
+| `testimonials` | `title?`, `items[] {quote, name, role?}` (1..12)                                                                                                                             | quote cards; not in sidebars                            |
+| `logos`        | `title?`, `assetKeys[]` (1..24)                                                                                                                                              | logo strip; not in sidebars                             |
+| `pricing`      | `title?`, `subtitle?`, `plans[] {name, price, period?, description?, features[], cta?, highlighted?}` (1..4; `price` is display text, not a shop price)                      | plan cards; not in columns or sidebars                  |
+| `callToAction` | `title`, `text?`, `cta?`, `secondaryCta?`                                                                                                                                    | banner with buttons                                     |
+| `announcement` | `text`, `link?`                                                                                                                                                              | site header bar; header only                            |
+| `brand`        | `name?` (none: the site name), `text?`                                                                                                                                       | site footer; footer only                                |
+| `linkColumns`  | `columns[] { title, links[] {label, href} }` (1..6 columns, 1..12 links)                                                                                                     | site footer; footer only                                |
+| `columns`      | `columns[] { blocks[] }` (2..4)                                                                                                                                              | side-by-side blocks; not in columns or sidebars         |
 - Blocks store options (ids, limits), never copies: a `productGrid` shows current products
   and prices. A `productGrid` whose product category was deleted renders
   nothing. It reads through the shop's queries, never its tables.
@@ -138,6 +148,11 @@ props are code (`pages/domain/block-types.ts`), like `CONFIG_KEYS` in
 - Max 100 blocks per page (30 in a layout sidebar), 500 KB of `settings` JSON.
 - Bad blocks, options or overrides answer `invalid_page` naming the first
   problem (`invalid_page_layout` for layouts).
+- The site header and footer are block lists on the default layout
+  (`headerBlocks`: announcements only, max 5; `footerBlocks`: brand,
+  linkColumns, richText, image, max 20), read by every page, shop included,
+  through `GET /public/pages/chrome`. No footer blocks: the site's built-in
+  footer.
 - A new type is a check in `block-types.ts`, a form in the panel and a
   component in the site's block renderer.
 

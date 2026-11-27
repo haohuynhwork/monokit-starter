@@ -104,9 +104,9 @@ function MyOrdersPage() {
               </li>
             ))}
           </ul>
-          <Pager page={page ?? 1} pageSize={PAGE_SIZE} total={total} />
         </div>
       )}
+      <Pager page={page ?? 1} pageSize={PAGE_SIZE} total={total} />
     </>
   );
 }

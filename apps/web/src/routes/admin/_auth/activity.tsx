@@ -10,7 +10,9 @@ import {
 } from "@packages/ui/components/table";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { Combobox } from "@/components/combobox";
 import { EmptyRow, emptyText } from "@/components/empty-row";
+import { UserPicker } from "@/components/user-picker";
 import { api } from "@/lib/api";
 import { isAdmin } from "@/lib/auth";
 import { idParam, oneOf, textParam, toQuery } from "@/lib/search";
@@ -21,17 +23,47 @@ const PAGE_SIZE = 50;
 const ACTIONS = [
   "auth.login",
   "auth.login_failed",
+  "auth.password_changed",
+  "auth.password_reset",
+  "auth.session_revoked",
+  "auth.sessions_revoked",
+  "users.created",
   "users.role_changed",
+  "users.disabled",
+  "users.enabled",
   "users.deleted",
   "posts.published",
+  "posts.unpublished",
+  "posts.deleted",
+  "posts.moved",
+  "pages.published",
+  "pages.unpublished",
+  "pages.deleted",
+  "storage.asset_deleted",
+  "storage.visibility_changed",
   "orders.placed",
+  "orders.status_changed",
+  "orders.payment_changed",
+  "orders.cancelled",
+  "products.deleted",
   "configs.updated",
+  "configs.reset",
 ] as const;
+
+// Grouped by context ("posts.published" under "posts")
+const ACTION_OPTIONS = ACTIONS.map((a) => ({
+  value: a,
+  label: a.slice(a.indexOf(".") + 1).replaceAll("_", " "),
+  group: a.slice(0, a.indexOf(".")),
+}));
 
 const ENTITY_TYPES = [
   "user",
   "post",
+  "page",
   "order",
+  "product",
+  "asset",
   "config",
 ] as const;
 
@@ -46,6 +78,9 @@ type AuditEvent = {
   actor: {
     id: string;
     name: string;
+    // Only for viewers with user:manage
+    email: string | null;
+    deleted: boolean;
   } | null;
   ip: string | null;
   userAgent: string | null;
@@ -163,77 +198,15 @@ function ActivityList() {
   };
   const key = JSON.stringify(search);
   const filtered = Object.values(search).some(Boolean);
-  const input =
-    "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm";
 
   return (
     <>
-      <form
-        noValidate
-        onSubmit={filter}
+      <Filters
         // Fresh inputs when the URL changes (e.g. back)
         key={key}
-        className="flex flex-wrap gap-2"
-      >
-        <select
-          name="action"
-          defaultValue={search.action ?? ""}
-          aria-label="Action"
-          className={input}
-        >
-          <option value="">All actions</option>
-          {ACTIONS.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
-        <select
-          name="entityType"
-          defaultValue={search.entityType ?? ""}
-          aria-label="Target type"
-          className={input}
-        >
-          <option value="">Any target</option>
-          {ENTITY_TYPES.map((t) => (
-            <option key={t} value={t}>
-              {t}
-            </option>
-          ))}
-        </select>
-        <input
-          name="entityId"
-          defaultValue={search.entityId ?? ""}
-          placeholder="Target id"
-          aria-label="Target id"
-          className={`${input} w-28`}
-        />
-        <input
-          name="actorId"
-          defaultValue={search.actorId ?? ""}
-          placeholder="User id"
-          aria-label="User id"
-          inputMode="numeric"
-          className={`${input} w-24`}
-        />
-        <input
-          type="date"
-          name="from"
-          defaultValue={search.from ?? ""}
-          aria-label="From"
-          className={input}
-        />
-        <input
-          type="date"
-          name="to"
-          defaultValue={search.to ?? ""}
-          aria-label="To"
-          className={input}
-        />
-        <Button type="submit" variant="outline" size="sm">
-          Filter
-        </Button>
-      </form>
+        search={search}
+        onSubmit={filter}
+      />
 
       {data.error ? (
         <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
@@ -249,6 +222,73 @@ function ActivityList() {
         />
       )}
     </>
+  );
+}
+
+function Filters({
+  search,
+  onSubmit,
+}: {
+  search: Search;
+  onSubmit: (e: FormEvent<HTMLFormElement>) => void;
+}) {
+  // The pickers aren't form fields; hidden inputs carry their values
+  const [action, setAction] = useState<string | null>(search.action ?? null);
+  const [actorId, setActorId] = useState<string | null>(search.actorId ?? null);
+  const input =
+    "h-8 rounded-lg border border-input bg-transparent px-2.5 text-sm";
+
+  return (
+    <form noValidate onSubmit={onSubmit} className="flex flex-wrap gap-2">
+      <input type="hidden" name="action" value={action ?? ""} />
+      <Combobox
+        options={ACTION_OPTIONS}
+        value={action}
+        onChange={setAction}
+        placeholder="All actions"
+        searchPlaceholder="Search actions…"
+        className="h-8 w-52"
+      />
+      <select
+        name="entityType"
+        defaultValue={search.entityType ?? ""}
+        aria-label="Target type"
+        className={input}
+      >
+        <option value="">Any target</option>
+        {ENTITY_TYPES.map((t) => (
+          <option key={t} value={t}>
+            {t}
+          </option>
+        ))}
+      </select>
+      <input
+        name="entityId"
+        defaultValue={search.entityId ?? ""}
+        placeholder="Target id"
+        aria-label="Target id"
+        className={`${input} w-28`}
+      />
+      <input type="hidden" name="actorId" value={actorId ?? ""} />
+      <UserPicker value={actorId} onChange={setActorId} className="h-8 w-44" />
+      <input
+        type="date"
+        name="from"
+        defaultValue={search.from ?? ""}
+        aria-label="From"
+        className={input}
+      />
+      <input
+        type="date"
+        name="to"
+        defaultValue={search.to ?? ""}
+        aria-label="To"
+        className={input}
+      />
+      <Button type="submit" variant="outline" size="sm">
+        Filter
+      </Button>
+    </form>
   );
 }
 
@@ -318,7 +358,22 @@ function EventsTable({
                   </TableCell>
                   <TableCell>
                     {e.actor ? (
-                      <span title={`User ${e.actor.id}`}>{e.actor.name}</span>
+                      <div title={`User ${e.actor.id}`}>
+                        <div>
+                          {e.actor.name}
+                          {e.actor.deleted && e.actor.email && (
+                            <span className="text-muted-foreground">
+                              {" "}
+                              (deleted)
+                            </span>
+                          )}
+                        </div>
+                        {e.actor.email && (
+                          <div className="text-xs text-muted-foreground">
+                            {e.actor.email}
+                          </div>
+                        )}
+                      </div>
                     ) : (
                       <span className="text-muted-foreground">System</span>
                     )}

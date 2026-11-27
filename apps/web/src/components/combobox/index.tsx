@@ -19,9 +19,12 @@ import { useState } from "react";
 export type ComboboxOption = {
   value: string;
   label: string;
+  // Options with the same group show under one heading
+  group?: string;
 };
 
-// A select with a search box, for long lists (countries, regions)
+// A select with a search box, for long lists (countries, regions, audit
+// actions)
 export function Combobox({
   id,
   options,
@@ -30,6 +33,7 @@ export function Combobox({
   placeholder = "Select…",
   searchPlaceholder = "Search…",
   disabled,
+  className,
 }: {
   id?: string;
   options: ComboboxOption[];
@@ -38,9 +42,18 @@ export function Combobox({
   placeholder?: string;
   searchPlaceholder?: string;
   disabled?: boolean;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const selected = options.find((o) => o.value === value);
+  const groups = new Map<string, ComboboxOption[]>();
+  for (const o of options) {
+    const key = o.group ?? "";
+    groups.set(key, [
+      ...(groups.get(key) ?? []),
+      o,
+    ]);
+  }
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -51,7 +64,10 @@ export function Combobox({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className="w-full justify-between font-normal"
+          className={cn(
+            "w-full justify-between bg-transparent font-normal dark:bg-input/30",
+            className,
+          )}
         >
           <span
             className={cn("truncate", !selected && "text-muted-foreground")}
@@ -69,26 +85,30 @@ export function Combobox({
           <CommandInput placeholder={searchPlaceholder} />
           <CommandList>
             <CommandEmpty>No match.</CommandEmpty>
-            <CommandGroup>
-              {options.map((o) => (
-                <CommandItem
-                  key={o.value}
-                  // Searched by label and code
-                  value={`${o.label} ${o.value}`}
-                  onSelect={() => {
-                    onChange(o.value === value ? null : o.value);
-                    setOpen(false);
-                  }}
-                >
-                  <Check
-                    className={cn(
-                      o.value === value ? "opacity-100" : "opacity-0",
-                    )}
-                  />
-                  {o.label}
-                </CommandItem>
-              ))}
-            </CommandGroup>
+            {[
+              ...groups,
+            ].map(([group, items]) => (
+              <CommandGroup key={group} heading={group || undefined}>
+                {items.map((o) => (
+                  <CommandItem
+                    key={o.value}
+                    // Searched by label and code
+                    value={`${o.label} ${o.value}`}
+                    onSelect={() => {
+                      onChange(o.value === value ? null : o.value);
+                      setOpen(false);
+                    }}
+                  >
+                    <Check
+                      className={cn(
+                        o.value === value ? "opacity-100" : "opacity-0",
+                      )}
+                    />
+                    {o.label}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            ))}
           </CommandList>
         </Command>
       </PopoverContent>

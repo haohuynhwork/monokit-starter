@@ -259,8 +259,8 @@ export function PostEditor({
               placeholder="Travel, Food"
             />
             <FieldDescription>
-              Comma separated, up to 10; each has a page at /posts/tags/…. New tags
-              need an editor or admin.
+              Comma separated, up to 10; each has a page at /posts/tags/…. New
+              tags need an editor or admin.
             </FieldDescription>
             <FieldError>{fieldError("tags")}</FieldError>
           </Field>
